@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { toTitleCase } from '@/lib/titleCase';
 
 interface ShopSwitcherProps {
   onClose: () => void;
@@ -46,7 +47,7 @@ export function ShopSwitcher({ onClose }: ShopSwitcherProps) {
     setIsSaving(true);
 
     const { data, error } = await supabase.rpc('create_shop_with_owner', {
-      p_name: name.trim(),
+      p_name: toTitleCase(name),
       p_business_category: 'duka',
       p_branch_of: branchOf || null,
     });
@@ -80,7 +81,7 @@ export function ShopSwitcher({ onClose }: ShopSwitcherProps) {
               Back
             </Button>
             <Button className="flex-1" onClick={handleCreate} disabled={isSaving || !name.trim()}>
-              {isSaving ? 'Creating...' : 'Create it'}
+              {isSaving ? 'Creating...' : 'Create It'}
             </Button>
           </>
         }
@@ -139,7 +140,7 @@ export function ShopSwitcher({ onClose }: ShopSwitcherProps) {
         // an "add a shop" button in their face invites exactly that.
         ownedShops.length > 0 ? (
           <Button className="flex-1" onClick={() => setAdding(true)}>
-            <Plus className="h-4 w-4 mr-2" /> Add a shop
+            <Plus className="h-4 w-4 mr-2" /> Add a Shop
           </Button>
         ) : (
           <Button variant="outline" className="flex-1" onClick={onClose}>

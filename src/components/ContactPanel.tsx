@@ -43,12 +43,12 @@ export function ContactPanel() {
       </div>
 
       <div className="sheet space-y-2">
-        <p className="sheet-heading">By email</p>
+        <p className="sheet-heading">By Email</p>
         <Button variant="outline" className="w-full justify-start" onClick={() => mailto('problem')}>
-          Report a problem
+          Report a Problem
         </Button>
         <Button variant="outline" className="w-full justify-start" onClick={() => mailto('idea')}>
-          Suggest something
+          Suggest Something
         </Button>
         <p className="text-xs text-muted-foreground pt-1">
           Tell us what you were doing when it happened, and send a picture of the screen
@@ -57,7 +57,7 @@ export function ContactPanel() {
       </div>
 
       <div className="sheet">
-        <p className="sheet-heading">Built by</p>
+        <p className="sheet-heading">Built By</p>
         <p className="text-sm mt-1">{CONTACT.name}</p>
         <a
           href={CONTACT.website}

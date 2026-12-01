@@ -5,6 +5,7 @@ import { CreditPayment, CreditSale, Customer } from '@/types/inventory';
 import { useToast } from '@/hooks/use-toast';
 import { ksh } from '@/lib/money';
 import { cacheRead, cacheWrite } from '@/lib/localCache';
+import { toTitleCase } from '@/lib/titleCase';
 import { markFresh, markServedFromCache } from '@/lib/offlineState';
 
 export const useCredit = () => {
@@ -112,7 +113,8 @@ export const useCredit = () => {
     if (!shop?.id) return;
     const { data, error } = await supabase.from('customers').insert([{
       shop_id: shop.id,
-      name: customer.name,
+      // Both doors that add a customer come through here.
+      name: toTitleCase(customer.name),
       phone: customer.phone,
       email: customer.email
     }]).select().single();

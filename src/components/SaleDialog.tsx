@@ -330,10 +330,10 @@ export function SaleDialog({
             <ShoppingCart className="h-4 w-4 mr-2" />
             {isSubmitting
               ? 'Saving...'
-              : isGiveaway ? 'Record giveaway'
+              : isGiveaway ? 'Record Giveaway'
               : deniAmount > 0 && deniAmount === basketTotal
-                ? (wantsInvoice ? 'Record and invoice' : 'Record on Credit')
-                : (wantsInvoice ? 'Complete and invoice' : 'Complete sale')}
+                ? (wantsInvoice ? 'Record and Invoice' : 'Record on Credit')
+                : (wantsInvoice ? 'Complete and Invoice' : 'Complete Sale')}
           </Button>
         </>
       }
@@ -475,13 +475,13 @@ export function SaleDialog({
           </div>
           {lines.length > 0 && (
             <Button variant="ghost" size="sm" className="w-full" onClick={() => setPicking(false)}>
-              Done adding
+              Done Adding
             </Button>
           )}
         </div>
       ) : (
         <Button variant="outline" className="w-full" onClick={() => setPicking(true)}>
-          <Plus className="h-4 w-4 mr-2" /> Add another item
+          <Plus className="h-4 w-4 mr-2" /> Add Another Item
         </Button>
       )}
 
@@ -498,7 +498,7 @@ export function SaleDialog({
               is better than showing payment buttons that cannot mean anything. */}
           {isGiveaway ? (
             <div className="rounded-lg border border-border bg-muted/40 p-3">
-              <p className="text-sm font-medium">Going out for free</p>
+              <p className="text-sm font-medium">Going Out for Free</p>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 No money is being collected. The stock still leaves your shelf and what it
                 cost you still counts, so today will show the loss.
@@ -554,7 +554,7 @@ export function SaleDialog({
           ) : (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Split the payment</label>
+                <label className="text-sm font-medium">Split the Payment</label>
                 <button
                   type="button"
                   className="text-xs text-muted-foreground hover:underline"
@@ -632,7 +632,7 @@ export function SaleDialog({
                   ])
                 }
               >
-                <Plus className="h-3 w-3 mr-1" /> Another payment
+                <Plus className="h-3 w-3 mr-1" /> Another Payment
               </Button>
 
               <div className="flex items-center gap-2">
@@ -666,7 +666,7 @@ export function SaleDialog({
           {deniAmount > 0 && (
             <div className="space-y-2">
               <label htmlFor="deni-customer" className="text-sm font-medium">
-                Who is taking KSh {money(deniAmount)} on credit?
+                Who Is Taking KSh {money(deniAmount)} on credit?
               </label>
 
               {resolvedCustomer ? (
@@ -693,7 +693,7 @@ export function SaleDialog({
                 <>
                   <div className="space-y-1.5">
                     <label htmlFor="deni-customer" className="text-sm font-medium">
-                      Their name
+                      Their Name
                     </label>
                     <Input
                       id="deni-customer"
@@ -742,7 +742,7 @@ export function SaleDialog({
                   {!exactMatch && (
                     <div className="space-y-1.5">
                       <label htmlFor="deni-phone" className="text-sm font-medium">
-                        Their phone number
+                        Their Phone Number
                       </label>
                       <Input
                         id="deni-phone"
@@ -783,7 +783,7 @@ export function SaleDialog({
                     {wantsInvoice && <Check className="h-3.5 w-3.5 text-primary-foreground" />}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium">Send an invoice for this</span>
+                    <span className="block text-sm font-medium">Send an Invoice for This</span>
                     <span className="block text-xs text-muted-foreground">
                       You choose WhatsApp or email once the sale is saved.
                     </span>

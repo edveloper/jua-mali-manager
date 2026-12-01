@@ -98,7 +98,7 @@ export function InvoicesPanel({
           onClick={onGoToBusinessDetails}
           className="sheet w-full text-left border-warning/40 bg-warning/5"
         >
-          <p className="text-sm font-medium">Add how customers should pay you</p>
+          <p className="text-sm font-medium">Add How Customers Should Pay You</p>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
             Without a paybill, cheque name or bank account, the invoice tells them what
             they owe but not how to settle it. Tap to fill it in.
@@ -109,7 +109,7 @@ export function InvoicesPanel({
       {invoiceable.length > 0 && (
         <div className="sheet space-y-2">
           <div>
-            <p className="sheet-heading">Ready to invoice</p>
+            <p className="sheet-heading">Ready to Invoice</p>
             <p className="text-xs text-muted-foreground mt-1">
               Sales on credit with no invoice yet.
             </p>
@@ -210,7 +210,7 @@ export function InvoicesPanel({
                   if (result) setRaising(null);
                 }}
               >
-                <FileText className="h-4 w-4 mr-2" /> Raise it
+                <FileText className="h-4 w-4 mr-2" /> Raise It
               </Button>
             </>
           }
@@ -233,7 +233,7 @@ export function InvoicesPanel({
                   className="px-1 text-xs"
                   onClick={() => setTerms(d)}
                 >
-                  {d === 0 ? 'On delivery' : `${d} days`}
+                  {d === 0 ? 'On Delivery' : `${d} days`}
                 </Button>
               ))}
             </div>

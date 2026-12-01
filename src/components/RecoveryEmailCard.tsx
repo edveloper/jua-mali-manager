@@ -77,7 +77,7 @@ export function RecoveryEmailCard() {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="recovery-email">Your email</Label>
+        <Label htmlFor="recovery-email">Your Email</Label>
         <Input
           id="recovery-email"
           type="email"

@@ -437,7 +437,7 @@ export function SalesReports({
           <span className="amount text-destructive">− {money(report.runningCosts)}</span>
         </div>
         <div className="ledger-line ledger-total">
-          <span className="font-semibold">Take-home</span>
+          <span className="font-semibold">Take-Home</span>
           <span className={`text-2xl amount ${report.takeHome < 0 ? 'text-destructive' : 'text-success'}`}>
             {money(report.takeHome)}
           </span>
@@ -459,7 +459,7 @@ export function SalesReports({
         <>
           {report.trend.length > 1 && (
             <div className="sheet">
-              <p className="sheet-heading">{report.trendByMonth ? 'Sales by month' : 'Sales by day'}</p>
+              <p className="sheet-heading">{report.trendByMonth ? 'Sales by Month' : 'Sales by Day'}</p>
               <p className="text-xs text-muted-foreground mb-3">
                 Every {report.trendByMonth ? 'month' : 'day'} in the period. A flat bar means
                 nothing was sold.
@@ -486,7 +486,7 @@ export function SalesReports({
           )}
 
           <div className="sheet">
-            <p className="sheet-heading">What sold best</p>
+            <p className="sheet-heading">What Sold Best</p>
             <div className="mt-2 divide-y divide-border/70">
               {report.topItems.slice(0, 8).map((item) => (
                 <div key={item.name} className="flex items-baseline gap-3 py-2">
@@ -499,7 +499,7 @@ export function SalesReports({
           </div>
 
           <div className="sheet">
-            <p className="sheet-heading">How customers paid</p>
+            <p className="sheet-heading">How Customers Paid</p>
             <div className="mt-1">
               {report.methodSplit.map((m) => (
                 <div key={m.method} className="ledger-line">
@@ -514,7 +514,7 @@ export function SalesReports({
 
       {(report.categorySpend.length > 0 || report.restockSpend > 0) && (
         <div className="sheet">
-          <p className="sheet-heading">Where the money went</p>
+          <p className="sheet-heading">Where the Money Went</p>
           <div className="mt-1">
             {report.categorySpend.map((c) => (
               <div key={c.name} className="ledger-line">
@@ -559,7 +559,7 @@ export function SalesReports({
 
             {taxBand.band === 'below' && (
               <div className="mt-3">
-                <p className="text-sm font-medium">You do not pay turnover tax</p>
+                <p className="text-sm font-medium">You Do Not Pay Turnover Tax</p>
                 <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                   Turnover tax starts at {money(TURNOVER_TAX_FLOOR)} a year. You are about{' '}
                   {money(TURNOVER_TAX_FLOOR - taxBand.annualised)} below that. Under the line,
@@ -570,7 +570,7 @@ export function SalesReports({
 
             {taxBand.band === 'turnover' && (
               <div className="mt-3">
-                <p className="text-sm font-medium">You pay turnover tax</p>
+                <p className="text-sm font-medium">You Pay Turnover Tax</p>
                 <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                   Shops selling between {money(TURNOVER_TAX_FLOOR)} and{' '}
                   {money(TURNOVER_TAX_CEILING)} a year pay {TURNOVER_TAX_RATE * 100}% of sales.
@@ -587,7 +587,7 @@ export function SalesReports({
 
             {taxBand.band === 'above' && (
               <div className="mt-3">
-                <p className="text-sm font-medium">Your sales are above turnover tax</p>
+                <p className="text-sm font-medium">Your Sales Are Above Turnover Tax</p>
                 <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                   Turnover tax stops at {money(TURNOVER_TAX_CEILING)} a year. Past that, tax is
                   on profit. Get an accountant to handle it.
@@ -631,9 +631,9 @@ export function SalesReports({
           because sharing a few figures on WhatsApp is a different act from
           downloading a file. */}
       <div className="sheet space-y-2">
-        <p className="sheet-heading">Take it with you</p>
+        <p className="sheet-heading">Take It with You</p>
         <Button variant="outline" className="w-full justify-start" onClick={shareSummary}>
-          <Share2 className="h-4 w-4 mr-2" /> Share these figures
+          <Share2 className="h-4 w-4 mr-2" /> Share These Figures
         </Button>
         <button
           type="button"

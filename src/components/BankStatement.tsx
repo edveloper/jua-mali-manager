@@ -136,7 +136,7 @@ export function BankStatement({
         />
       )}
 
-      <p className="text-xs font-semibold uppercase tracking-wide mt-4 mb-1">Month by month</p>
+      <p className="text-xs font-semibold uppercase tracking-wide mt-4 mb-1">Month by Month</p>
       {report.byMonth.map((m) => (
         <div key={m.label} className="flex items-baseline justify-between gap-6 py-1">
           <span>{m.label}</span>
@@ -144,14 +144,14 @@ export function BankStatement({
         </div>
       ))}
 
-      <p className="text-xs font-semibold uppercase tracking-wide mt-4 mb-1">Trading result</p>
+      <p className="text-xs font-semibold uppercase tracking-wide mt-4 mb-1">Trading Result</p>
       <Row label="Sales" value={money(report.turnover)} />
       <Row label="Cost of goods sold" value={`(${money(report.cogs)})`} />
       <Row label="Gross profit" value={money(report.grossProfit)} />
       <Row label="Running costs" value={`(${money(report.runningCosts)})`} note="Rent, wages, transport and the like" />
       <Row label="Net profit" value={money(report.netProfit)} heavy />
 
-      <p className="text-xs font-semibold uppercase tracking-wide mt-4 mb-1">Position today</p>
+      <p className="text-xs font-semibold uppercase tracking-wide mt-4 mb-1">Position Today</p>
       <Row label="Stock held, at cost" value={money(report.stockAtCost)} />
       <Row label="Owed to the business" value={money(report.owedToBusiness)} note="Customer credit outstanding" />
       <Row label="Owed by the business" value={`(${money(report.owedByBusiness)})`} note="Supplier credit outstanding" />

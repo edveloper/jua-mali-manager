@@ -120,7 +120,7 @@ export function PhoneResetDialog({ phone, onClose, onDone }: PhoneResetDialogPro
       }
     >
       <div className="space-y-1.5">
-        <Label htmlFor="otp-code">The code we sent you</Label>
+        <Label htmlFor="otp-code">The Code We Sent You</Label>
         <Input
           id="otp-code"
           inputMode="numeric"
@@ -135,7 +135,7 @@ export function PhoneResetDialog({ phone, onClose, onDone }: PhoneResetDialogPro
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="otp-password">Your new password</Label>
+        <Label htmlFor="otp-password">Your New Password</Label>
         <Input
           id="otp-password"
           type="password"

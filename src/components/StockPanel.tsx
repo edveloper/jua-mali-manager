@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { StockTakeSummary } from '@/hooks/useStockTake';
 import { CatalogImportPanel } from '@/components/CatalogImportPanel';
 import { CatalogMatchPanel } from '@/components/CatalogMatchPanel';
+import { StockHistoryPanel } from '@/components/StockHistoryPanel';
 import { money } from '@/lib/money';
 
 interface StockPanelProps {
@@ -119,7 +120,7 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
     return (
       <div className="space-y-3">
         <div className="sheet">
-          <p className="sheet-heading">Count finished</p>
+          <p className="sheet-heading">Count Finished</p>
           <div className="ledger-line ledger-rule">
             <span className="text-muted-foreground">Items counted</span>
             <span className="num">{result.items_counted}</span>
@@ -168,7 +169,7 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
         <div className="sheet p-0 overflow-hidden">
           <div className="flex items-center gap-3 px-4 py-2 border-b border-border bg-muted/40">
             <span className="sheet-heading flex-1">Item</span>
-            <span className="sheet-heading shrink-0 w-20 text-center">You counted</span>
+            <span className="sheet-heading shrink-0 w-20 text-center">You Counted</span>
           </div>
           <div className="divide-y divide-border/70">
           {sorted.map((product) => (
@@ -224,12 +225,15 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
       </div>
 
       <Button className="w-full" onClick={() => setMode('counting')} disabled={stocked.length === 0}>
-        Count the shelf
+        Count the Shelf
       </Button>
+
+      {/* Looking back belongs beside looking now, not three taps away. */}
+      <StockHistoryPanel />
 
       {lastTake && (
         <div className="sheet">
-          <p className="sheet-heading">Last count</p>
+          <p className="sheet-heading">Last Count</p>
           <p className="text-sm mt-1">
             {format(new Date(lastTake.countedAt), 'd MMM')} · {lastTake.itemsCounted} items
           </p>
@@ -244,7 +248,7 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
       {deadValue > 0 && (
         <div className="sheet">
           <div className="flex items-baseline justify-between gap-4">
-            <span className="sheet-heading">Not sold in a month</span>
+            <span className="sheet-heading">Not Sold in a Month</span>
             <span className="amount text-warning">{money(deadValue)}</span>
           </div>
           <p className="text-xs text-muted-foreground mt-1 mb-2">
@@ -283,7 +287,7 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
         <div className="flex items-baseline gap-3 px-4 py-2 border-b border-border bg-muted/40">
           <span className="sheet-heading flex-1">Item</span>
           <span className="sheet-heading shrink-0 w-12 text-right">Have</span>
-          <span className="sheet-heading shrink-0 w-20 text-right">Cost value</span>
+          <span className="sheet-heading shrink-0 w-20 text-right">Cost Value</span>
         </div>
         <div className="divide-y divide-border/70">
           {sorted.map((product) => {

@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { instantForDate } from '@/lib/dates';
 import type { RestockInput } from '@/types/inventory';
 import { cacheRead, cacheWrite } from '@/lib/localCache';
+import { toTitleCase } from '@/lib/titleCase';
 import { enqueueSale, pendingSales, removeSale, looksLikeNoSignal } from '@/lib/saleQueue';
 
 /*
@@ -318,7 +319,10 @@ export const useInventory = () => {
     try {
       const { error } = await supabase.from('products').insert([{
         shop_id: shop.id,
-        name: productData.name,
+        // Tidied once, here, rather than at every place that shows it. A name
+        // written down wrong is wrong on the receipt, the invoice and the
+        // export as well as on screen.
+        name: toTitleCase(productData.name),
         category: productData.category,
         cost_price: productData.costPrice,
         price: productData.sellingPrice,
@@ -354,7 +358,9 @@ export const useInventory = () => {
     try {
       const payload = rows.map((row) => ({
         shop_id: shop.id,
-        name: row.name,
+        // The door a shouted name is most likely to come through: a CSV
+        // exported from somewhere else is almost always in capitals.
+        name: toTitleCase(row.name),
         category: row.category,
         cost_price: row.costPrice,
         price: row.sellingPrice,
@@ -375,16 +381,16 @@ export const useInventory = () => {
 
   const updateProduct = async (id: string, updates: Partial<Product> & { unit?: string }) => {
     if (!isOwner) return;
+    const before = products.find((p) => p.id === id);
     try {
       const { error } = await supabase.from('products')
         .update({
-          name: updates.name,
+          name: updates.name ? toTitleCase(updates.name) : updates.name,
           category: updates.category,
           cost_price: updates.costPrice,
           price: updates.sellingPrice,
           min_price: updates.minPrice ?? null,
           max_price: updates.maxPrice ?? null,
-          stock_level: updates.quantity,
           min_stock_level: updates.lowStockThreshold,
           unit: updates.unit,
           canonical_id: updates.canonicalId ?? null,
@@ -396,6 +402,31 @@ export const useInventory = () => {
         })
         .eq('id', id);
       if (error) throw error;
+
+      /*
+       * Stock moves through its own door, even from here.
+       *
+       * Everything else on this form is a description of the product and can be
+       * written straight to the row. The quantity is a fact about the shelf, and
+       * a shelf that changes without a record is how a stock take's shrinkage
+       * figure gets quietly edited away. So it goes through the same kind of
+       * call a restock or a count does, and leaves the same kind of trace.
+       */
+      if (
+        before &&
+        updates.quantity !== undefined &&
+        updates.quantity !== before.quantity &&
+        (updates.tracksStock ?? before.tracksStock) !== false
+      ) {
+        const { error: stockError } = await callRpc('adjust_product_stock_atomic', {
+          p_shop_id: shop!.id,
+          p_product_id: id,
+          p_new_quantity: updates.quantity,
+          p_note: null,
+        });
+        if (stockError) throw stockError;
+      }
+
       await fetchProducts();
     } catch (error: any) {
       toast({ title: "Update failed", description: error.message, variant: "destructive" });

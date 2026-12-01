@@ -384,7 +384,7 @@ export function RecordsPanel({
       </div>
 
       <div className="sheet">
-        <p className="sheet-heading">Where you stand today</p>
+        <p className="sheet-heading">Where You Stand Today</p>
         <div className="ledger-line ledger-rule">
           <span className="text-muted-foreground">Stock on hand, at cost</span>
           <span className="num">{money(figures.stockAtCost)}</span>
@@ -400,28 +400,28 @@ export function RecordsPanel({
       </div>
 
       <Button className="w-full" onClick={exportSummary}>
-        <Download className="h-4 w-4 mr-2" /> Summary spreadsheet
+        <Download className="h-4 w-4 mr-2" /> Summary Spreadsheet
       </Button>
 
       <div className="sheet space-y-2">
-        <span className="font-medium text-sm">Every line, if they ask</span>
+        <span className="font-medium text-sm">Every Line, If They Ask</span>
         <p className="text-xs text-muted-foreground leading-relaxed">
           The same period, one row per transaction. Most people only need this when a
           figure in the summary looks wrong and they want to see where it came from.
         </p>
         <Button variant="outline" className="w-full" onClick={exportTransactions}>
-          <Download className="h-4 w-4 mr-2" /> Line-by-line spreadsheet
+          <Download className="h-4 w-4 mr-2" /> Line-By-Line Spreadsheet
         </Button>
       </div>
 
       <div className="sheet space-y-2">
-        <span className="font-medium text-sm">For a bank or lender</span>
+        <span className="font-medium text-sm">For a Bank or Lender</span>
         <p className="text-xs text-muted-foreground leading-relaxed">
           A one-page statement of the last six months, on paper. Your phone will offer to
           save it as a PDF instead of printing.
         </p>
         <Button variant="outline" className="w-full" onClick={() => window.print()}>
-          <Printer className="h-4 w-4 mr-2" /> Print statement
+          <Printer className="h-4 w-4 mr-2" /> Print Statement
         </Button>
       </div>
 

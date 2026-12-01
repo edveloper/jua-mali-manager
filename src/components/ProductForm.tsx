@@ -134,13 +134,13 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
             Cancel
           </Button>
           <Button type="submit" className="flex-1" disabled={bandInverted}>
-            {product ? 'Save changes' : 'Add product'}
+            {product ? 'Save Changes' : 'Add Product'}
           </Button>
         </>
       }
     >
       <div className="space-y-2">
-        <Label htmlFor="name">Product name *</Label>
+        <Label htmlFor="name">Product Name *</Label>
         <Input
           id="name"
           placeholder="e.g. Unga wa Ngano (2kg)"
@@ -158,7 +158,7 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
         {suggestions.length > 0 && (
           <div className="sheet p-0 overflow-hidden divide-y divide-border/70">
             <p className="sheet-heading px-3 pt-2 pb-1 flex items-center gap-1.5">
-              <Sparkles className="h-3 w-3" /> Did you mean
+              <Sparkles className="h-3 w-3" /> Did You Mean
             </p>
             {suggestions.map(({ entry }) => (
               <button
@@ -208,7 +208,7 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="costPrice">What it costs you *</Label>
+          <Label htmlFor="costPrice">What It Costs You *</Label>
           <Input
             id="costPrice"
             type="number"
@@ -222,7 +222,7 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="sellingPrice">What you sell it for *</Label>
+          <Label htmlFor="sellingPrice">What You Sell It For *</Label>
           <Input
             id="sellingPrice"
             type="number"
@@ -239,7 +239,7 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
 
       {(
         <div className="space-y-2 rounded-xl border border-border p-3">
-          <Label>Negotiable price range (Optional)</Label>
+          <Label>Negotiable Price Range (Optional)</Label>
           <p className="text-xs text-muted-foreground">
             If staff are allowed to agree a price with the customer, set how low and
             how high they may go. Leave blank to keep the price fixed.
@@ -277,7 +277,7 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
       {profit !== 0 && (
         <div className={`p-3 rounded-lg ${profit > 0 ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'}`}>
           <p className="text-sm font-medium">
-            Profit per item: {ksh(profit)}
+            Profit per Item: {ksh(profit)}
           </p>
         </div>
       )}
@@ -296,14 +296,14 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
             variant={formData.tracksStock ? 'default' : 'outline'}
             onClick={() => setFormData({ ...formData, tracksStock: true })}
           >
-            Yes, I count it
+            Yes, I Count It
           </Button>
           <Button
             type="button"
             variant={formData.tracksStock ? 'outline' : 'default'}
             onClick={() => setFormData({ ...formData, tracksStock: false })}
           >
-            No, it is a service
+            No, It Is a Service
           </Button>
         </div>
         {!formData.tracksStock && (
@@ -317,7 +317,7 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
       {formData.tracksStock && (
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="quantity">How many you have *</Label>
+          <Label htmlFor="quantity">How Many You Have *</Label>
           <Input
             id="quantity"
             type="number"
@@ -331,7 +331,7 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="lowStockThreshold">Warn me at</Label>
+          <Label htmlFor="lowStockThreshold">Warn Me At</Label>
           <Input
             id="lowStockThreshold"
             type="number"

@@ -70,7 +70,7 @@ export function PasswordSetupGate({ recovery = false }: { recovery?: boolean }) 
               <ShieldCheck className="h-6 w-6 text-primary" />
             </div>
             <h2 className="text-2xl font-bold">
-              {recovery ? 'Choose a new password' : firstName ? `Karibu, ${firstName}` : 'Karibu'}
+              {recovery ? 'Choose a New Password' : firstName ? `Karibu, ${firstName}` : 'Karibu'}
             </h2>
             <p className="text-muted-foreground text-sm">
               {recovery

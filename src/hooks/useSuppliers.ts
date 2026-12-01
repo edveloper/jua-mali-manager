@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { toTitleCase } from '@/lib/titleCase';
 
 export interface Supplier {
   id: string;
@@ -108,7 +109,8 @@ export const useSuppliers = () => {
     if (!shop?.id) return null;
     const { data, error } = await supabase
       .from('suppliers')
-      .insert([{ shop_id: shop.id, name: name.trim(), phone: phone?.trim() || null }])
+      // A supplier is a name on a report like any other.
+      .insert([{ shop_id: shop.id, name: toTitleCase(name), phone: phone?.trim() || null }])
       .select()
       .single();
 

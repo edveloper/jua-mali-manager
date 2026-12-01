@@ -179,7 +179,7 @@ export default function Auth() {
           <div className="sheet p-5 space-y-4">
             <div>
               <h1 className="text-lg font-semibold">
-                {isSignUp ? 'Create your shop' : 'Sign in'}
+                {isSignUp ? 'Create Your Shop' : 'Sign In'}
               </h1>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {isSignUp
@@ -192,7 +192,7 @@ export default function Auth() {
               {isSignUp && (
                 <>
                   <div className="space-y-1.5">
-                    <Label htmlFor="auth-name">Your name</Label>
+                    <Label htmlFor="auth-name">Your Name</Label>
                     <div className="relative">
                       <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -208,7 +208,7 @@ export default function Auth() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="auth-shop">Shop name</Label>
+                    <Label htmlFor="auth-shop">Shop Name</Label>
                     <div className="relative">
                       <Building2 className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -245,7 +245,7 @@ export default function Auth() {
               {/* One box for both. The icon and the hint below it are the only
                   things that change, and they change as you type. */}
               <div className="space-y-1.5">
-                <Label htmlFor="auth-identity">Phone number or email</Label>
+                <Label htmlFor="auth-identity">Phone Number or Email</Label>
                 <div className="relative">
                   <IdentityIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -305,7 +305,7 @@ export default function Auth() {
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting
                   ? 'Please wait...'
-                  : isSignUp ? 'Create my shop' : 'Sign in'}
+                  : isSignUp ? 'Create My Shop' : 'Sign In'}
               </Button>
 
               {!isSignUp && (
@@ -328,7 +328,7 @@ export default function Auth() {
               onClick={() => setMode(isSignUp ? 'signin' : 'signup')}
               className="text-primary font-medium hover:underline"
             >
-              {isSignUp ? 'Sign in' : 'Create your shop'}
+              {isSignUp ? 'Sign In' : 'Create Your Shop'}
             </button>
           </p>
         </div>

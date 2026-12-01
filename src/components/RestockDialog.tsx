@@ -219,7 +219,7 @@ export function RestockDialog({
             variant={byPack ? 'default' : 'outline'}
             onClick={() => setByPack(true)}
           >
-            By the {packLabel}
+            By The {packLabel}
           </Button>
         </div>
       </div>
@@ -228,7 +228,7 @@ export function RestockDialog({
         <>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="restock-packs">How many {packLabel}s?</Label>
+              <Label htmlFor="restock-packs">How Many {packLabel}s?</Label>
               <Input
                 id="restock-packs"
                 type="number"
@@ -263,7 +263,7 @@ export function RestockDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="restock-pack-cost">Cost of one {packLabel}</Label>
+            <Label htmlFor="restock-pack-cost">Cost of One {packLabel}</Label>
             {canSetCost ? (
               <>
                 <Input
@@ -330,7 +330,7 @@ export function RestockDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="restock-cost">Cost for one</Label>
+            <Label htmlFor="restock-cost">Cost for One</Label>
             {canSetCost ? (
               <>
                 <Input
@@ -376,7 +376,7 @@ export function RestockDialog({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="restock-basis">Count the cost</Label>
+          <Label htmlFor="restock-basis">Count the Cost</Label>
           <select
             id="restock-basis"
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -406,10 +406,10 @@ export function RestockDialog({
           <Label>Did you pay for it?</Label>
           <div className="flex gap-2">
             <Button variant={paidNow ? 'default' : 'outline'} className="flex-1" onClick={() => setPaidNow(true)}>
-              Paid now
+              Paid Now
             </Button>
             <Button variant={!paidNow ? 'default' : 'outline'} className="flex-1" onClick={() => setPaidNow(false)}>
-              On credit
+              On Credit
             </Button>
           </div>
         </div>
@@ -466,7 +466,7 @@ export function RestockDialog({
       )}
 
       <div className="ledger-total flex items-baseline justify-between">
-        <span className="font-semibold">{paidNow ? 'You are paying' : 'You will owe'}</span>
+        <span className="font-semibold">{paidNow ? 'You Are Paying' : 'You Will Owe'}</span>
         <span className="text-xl amount">
           {quantity >= 1 ? `KSh ${money(totalCost)}` : 'KSh 0'}
         </span>

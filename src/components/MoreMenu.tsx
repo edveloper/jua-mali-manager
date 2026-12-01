@@ -147,7 +147,7 @@ export function MoreMenu({ onNavigate, staffCount, canInstall, onInstall, onOpen
             <Download className="h-4 w-4 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-medium text-primary">Put DukaKonnect on your home screen</p>
+            <p className="font-medium text-primary">Put DukaKonnect on Your Home Screen</p>
             <p className="text-xs text-muted-foreground">Opens like an app, no app store needed</p>
           </div>
         </button>
@@ -191,7 +191,7 @@ export function MoreMenu({ onNavigate, staffCount, canInstall, onInstall, onOpen
         className="w-full flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-medium text-destructive active:bg-destructive/5 transition-colors"
       >
         <LogOut className="h-4 w-4" />
-        Log out
+        Log Out
       </button>
 
       <button

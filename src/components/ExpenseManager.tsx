@@ -310,7 +310,7 @@ export function ExpenseManager({
       {!showForm && (
         <div className={showSummary ? 'grid grid-cols-2 gap-2' : ''}>
           <Button className={showSummary ? '' : 'w-full'} onClick={() => setShowForm(true)}>
-            <Plus className="h-4 w-4 mr-1.5" /> Add expense
+            <Plus className="h-4 w-4 mr-1.5" /> Add Expense
           </Button>
           {showSummary && (
             <Button variant="outline" onClick={onQuickAddTOT} disabled={estimatedTax <= 0}>
@@ -323,7 +323,7 @@ export function ExpenseManager({
       {showForm && (
         <form onSubmit={handleSubmit} className="sheet space-y-3">
           <div className="flex items-center justify-between">
-            <p className="font-medium text-sm">New expense</p>
+            <p className="font-medium text-sm">New Expense</p>
             <button type="button" onClick={() => setShowForm(false)} className="text-xs text-muted-foreground">
               Cancel
             </button>
@@ -470,7 +470,7 @@ export function ExpenseManager({
                   className="text-xs px-1"
                   onClick={() => { setIsCostOfSales(true); setCostOfSalesPicked(true); }}
                 >
-                  Cost of what I sell
+                  Cost of What I Sell
                 </Button>
                 <Button
                   type="button"
@@ -479,7 +479,7 @@ export function ExpenseManager({
                   className="text-xs px-1"
                   onClick={() => { setIsCostOfSales(false); setCostOfSalesPicked(true); }}
                 >
-                  Running the place
+                  Running the Place
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">

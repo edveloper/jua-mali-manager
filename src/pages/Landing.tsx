@@ -119,7 +119,7 @@ export default function Landing() {
             Free to Start
           </span>
           <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight">
-            Your duka,
+            Your Duka,
             <br />
             in your pocket.
           </h1>
@@ -141,7 +141,7 @@ export default function Landing() {
               <span className="num">- 6,384</span>
             </div>
             <div className="ledger-line ledger-total">
-              <span className="font-semibold">Take-home</span>
+              <span className="font-semibold">Take-Home</span>
               <span className="text-2xl amount text-success">2,416</span>
             </div>
           </div>
@@ -267,7 +267,7 @@ export default function Landing() {
                   ))}
                 </div>
                 <p className={`text-xs mt-3 font-medium ${plan.now ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
-                  {plan.now ? 'Available now' : 'Not yet. Free for now.'}
+                  {plan.now ? 'Available Now' : 'Not yet. Free for now.'}
                 </p>
               </div>
             ))}
@@ -332,7 +332,7 @@ export default function Landing() {
             className="flex items-center justify-center gap-2 text-sm font-semibold text-primary-foreground/90 pt-2"
           >
             <MessageCircle className="h-4 w-4" />
-            Ask us on WhatsApp
+            Ask Us on WhatsApp
           </a>
         </div>
       </section>

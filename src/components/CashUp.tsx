@@ -53,7 +53,7 @@ export function CashUp({
       <button type="button" onClick={() => setOpen(true)} className="sheet w-full text-left pressable">
         <div className="flex items-baseline justify-between gap-4">
           <span className="sheet-heading">
-            {known ? 'In the till you should have' : 'Cash through the drawer'}
+            {known ? 'In the Till You Should Have' : 'Cash Through the Drawer'}
           </span>
           <span className={`amount ${known ? '' : movement < 0 ? 'text-destructive' : ''}`}>
             {known ? money(expected) : `${movement < 0 ? '−' : '+'} ${money(Math.abs(movement))}`}
@@ -79,7 +79,7 @@ export function CashUp({
   return (
     <div className="sheet">
       <div className="flex items-baseline justify-between">
-        <p className="sheet-heading">Closing the till · {dateLabel}</p>
+        <p className="sheet-heading">Closing the Till · {dateLabel}</p>
         <button type="button" onClick={() => setOpen(false)} className="text-xs text-muted-foreground">
           Close
         </button>
@@ -117,7 +117,7 @@ export function CashUp({
 
       <div className="ledger-line ledger-total">
         <span className="font-semibold">
-          {known ? 'Should be in the till' : "Today's movement"}
+          {known ? 'Should Be in the Till' : "Today's Movement"}
         </span>
         <span className={`text-xl amount ${!known && movement < 0 ? 'text-destructive' : ''}`}>
           {known ? money(expected) : `${movement < 0 ? '−' : '+'} ${money(Math.abs(movement))}`}
@@ -139,7 +139,7 @@ export function CashUp({
       )}
 
       <div className="mt-4 space-y-2 border-t border-border/70 pt-3">
-        <label htmlFor="counted" className="text-sm font-medium">Count it and type the total</label>
+        <label htmlFor="counted" className="text-sm font-medium">Count It and Type the Total</label>
         <Input
           id="counted"
           type="number"
@@ -154,14 +154,14 @@ export function CashUp({
         {countedValid && known && (
           <div className={`ledger-line ${difference === 0 ? 'text-success' : 'text-warning'}`}>
             <span className="font-medium">
-              {difference === 0 ? 'It matches' : difference > 0 ? 'More than expected' : 'Short by'}
+              {difference === 0 ? 'It Matches' : difference > 0 ? 'More Than Expected' : 'Short By'}
             </span>
             {difference !== 0 && <span className="amount">{money(Math.abs(difference))}</span>}
           </div>
         )}
 
         <Button className="w-full" onClick={handleSave} disabled={!countedValid || isSaving}>
-          {isSaving ? 'Saving...' : savedCount ? 'Update the count' : 'Save the count'}
+          {isSaving ? 'Saving...' : savedCount ? 'Update the Count' : 'Save the Count'}
         </Button>
       </div>
     </div>

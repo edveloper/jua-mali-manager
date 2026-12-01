@@ -53,7 +53,7 @@ export function InstallNudge({ canInstall, salesCount, onInstall }: InstallNudge
       <div className="max-w-md mx-auto pointer-events-auto sheet flex items-center gap-3 border-primary/40 bg-card">
         <Download className="h-5 w-5 text-primary shrink-0" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium">Keep DukaKonnect on your phone</p>
+          <p className="text-sm font-medium">Keep DukaKonnect on Your Phone</p>
           <p className="text-xs text-muted-foreground">Opens like an app, no app store needed</p>
         </div>
         <Button

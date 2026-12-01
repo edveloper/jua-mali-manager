@@ -251,7 +251,7 @@ export function CreditManager({
               className="flex-1"
               onClick={() => setPaymentAmount(String(payingByCheque ? roomLeft : selectedCredit.balance))}
             >
-              {payingByCheque ? 'The whole balance' : 'Paid it all'}
+              {payingByCheque ? 'The Whole Balance' : 'Paid It All'}
             </Button>
             <Button
               className="flex-1"
@@ -263,14 +263,14 @@ export function CreditManager({
                 (payingByCheque && !chequeNumber.trim())
               }
             >
-              {payingByCheque ? 'Hold cheque' : 'Record'}
+              {payingByCheque ? 'Hold Cheque' : 'Record'}
             </Button>
           </div>
         </div>
 
         {payments.length > 0 && (
           <div className="sheet">
-            <p className="sheet-heading">Payments so far</p>
+            <p className="sheet-heading">Payments So Far</p>
             <div className="mt-2 divide-y divide-border/70">
               {payments.map((payment) => (
                 <div key={payment.id} className="flex items-baseline justify-between py-1.5 text-sm">
@@ -310,7 +310,7 @@ export function CreditManager({
             </a>
           )}
           <div className="ledger-line ledger-total">
-            <span className="font-medium">Owes you</span>
+            <span className="font-medium">Owes You</span>
             <span className="text-2xl amount text-warning">
               {money(getCustomerTotalOwed(selectedCustomer.id))}
             </span>
@@ -352,7 +352,7 @@ export function CreditManager({
     <div className="space-y-3">
       <div className="sheet">
         <div className="flex items-baseline justify-between">
-          <span className="sheet-heading">Owed to you</span>
+          <span className="sheet-heading">Owed to You</span>
           <span className="text-2xl amount text-warning">{money(totalOwed)}</span>
         </div>
         {heldTotal > 0 && (
@@ -367,7 +367,7 @@ export function CreditManager({
           rather than whenever somebody remembers. */}
       {held.length > 0 && (
         <div className="sheet">
-          <p className="sheet-heading">Cheques waiting to clear</p>
+          <p className="sheet-heading">Cheques Waiting to Clear</p>
           <div className="mt-1 divide-y divide-border/70">
             {held.map((cheque) => {
               const due = cheque.expectedClearOn
@@ -400,7 +400,7 @@ export function CreditManager({
                       className="flex-1"
                       onClick={() => clearCheque(cheque.id)}
                     >
-                      It cleared
+                      It Cleared
                     </Button>
                     <Button
                       size="sm"
@@ -408,7 +408,7 @@ export function CreditManager({
                       className="flex-1"
                       onClick={() => bounceCheque(cheque.id)}
                     >
-                      It bounced
+                      It Bounced
                     </Button>
                   </div>
                 </div>
@@ -432,7 +432,7 @@ export function CreditManager({
       {showAddCustomer && (
         <div className="sheet space-y-2">
           <div className="space-y-1.5">
-            <label htmlFor="new-customer-name" className="text-sm font-medium">Their name</label>
+            <label htmlFor="new-customer-name" className="text-sm font-medium">Their Name</label>
             <Input
               id="new-customer-name"
               placeholder="e.g. Mary Wanjiku"
@@ -446,7 +446,7 @@ export function CreditManager({
             )}
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="new-customer-phone" className="text-sm font-medium">Their phone number</label>
+            <label htmlFor="new-customer-phone" className="text-sm font-medium">Their Phone Number</label>
             <Input
               id="new-customer-phone"
               placeholder="e.g. 0712 345 678"

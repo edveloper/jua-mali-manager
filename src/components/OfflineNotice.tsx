@@ -22,7 +22,7 @@ export function OfflineNotice() {
     <div className="flex items-center gap-2 px-3 py-2 bg-warning/15 border-b border-warning/30">
       <CloudOff className="h-4 w-4 text-warning shrink-0" />
       <p className="text-xs leading-snug">
-        <span className="font-semibold">Showing saved figures</span>
+        <span className="font-semibold">Showing Saved Figures</span>
         <span className="text-muted-foreground">
           {' '}from {format(new Date(savedAt), 'HH:mm')}. Anything recorded since then is not here.
         </span>

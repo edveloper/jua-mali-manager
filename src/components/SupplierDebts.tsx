@@ -133,7 +133,7 @@ export function SupplierDebts({
 
           <div className="flex gap-2">
             <Button variant="outline" className="flex-1" onClick={() => setPayAmount(String(selectedDebt.balance))}>
-              Paid it all
+              Paid It All
             </Button>
             <Button className="flex-1" onClick={handlePay} disabled={!payAmount || parseFloat(payAmount) <= 0 || overpaying}>
               Record
@@ -172,7 +172,7 @@ export function SupplierDebts({
                 <Undo2 className="h-4 w-4 text-destructive" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm">Cancel this delivery</p>
+                <p className="font-medium text-sm">Cancel This Delivery</p>
                 <p className="text-xs text-muted-foreground">
                   Takes the stock back off and clears what you owe
                 </p>
@@ -206,7 +206,7 @@ export function SupplierDebts({
 
         {history.length > 0 && (
           <div className="sheet">
-            <p className="sheet-heading">Payments so far</p>
+            <p className="sheet-heading">Payments So Far</p>
             <div className="mt-2 divide-y divide-border/70">
               {history.map((p) => (
                 <div key={p.id} className="flex items-baseline justify-between py-1.5 text-sm">
@@ -251,7 +251,7 @@ export function SupplierDebts({
             <a href={`tel:${selectedSupplier.phone}`} className="text-sm text-primary">{selectedSupplier.phone}</a>
           )}
           <div className="ledger-line ledger-total">
-            <span className="font-medium">You owe</span>
+            <span className="font-medium">You Owe</span>
             <span className="text-2xl amount text-destructive">{money(owedTo(selectedSupplier.id))}</span>
           </div>
         </div>
@@ -269,7 +269,7 @@ export function SupplierDebts({
           </div>
         ) : (
           <Button variant="outline" className="w-full" onClick={() => setShowAddDebt(true)}>
-            <Plus className="h-4 w-4 mr-1.5" /> Add something owed
+            <Plus className="h-4 w-4 mr-1.5" /> Add Something Owed
           </Button>
         )}
 
@@ -314,7 +314,7 @@ export function SupplierDebts({
     <div className="space-y-3">
       <div className="sheet">
         <div className="flex items-baseline justify-between">
-          <span className="sheet-heading">You owe</span>
+          <span className="sheet-heading">You Owe</span>
           <span className="text-2xl amount text-destructive">{money(totalOwed)}</span>
         </div>
       </div>

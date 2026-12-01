@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
 import { cacheClearAll } from '@/lib/localCache';
+import { toTitleCase } from '@/lib/titleCase';
 import { clearCacheFlags } from '@/lib/offlineState';
 
 /**
@@ -190,7 +191,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     creatingShopRef.current = true;
     try {
       const { error } = await supabase.rpc('create_shop_with_owner', {
-        p_name: pending.name,
+        // Tidied here rather than at signup, so a name that arrived before
+        // this existed is still written down properly when the shop is made.
+        p_name: toTitleCase(pending.name),
         p_business_category: pending.business_category || 'duka',
         p_offering_mode: pending.offering_mode || 'products',
         p_single_offering: Boolean(pending.single_offering),
@@ -547,6 +550,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateShopProfile = async (updates: ShopProfileUpdate) => {
+    if (updates.name) updates = { ...updates, name: toTitleCase(updates.name) };
     if (!shop?.id || !isOwner) {
       return { data: null, error: { message: "Only shop owners can update shop settings" } };
     }

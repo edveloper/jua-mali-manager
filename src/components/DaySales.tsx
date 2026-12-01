@@ -124,7 +124,7 @@ export function DaySales({ sales, nameFor, onVoid, showSeller = true }: DaySales
                         >
                           {busyId === sale.id
                             ? 'Cancelling...'
-                            : inBasket ? `Cancel all ${receiptSize.get(sale.receiptId)}` : 'Yes, cancel'}
+                            : inBasket ? `Cancel all ${receiptSize.get(sale.receiptId)}` : 'Yes, Cancel'}
                         </Button>
                       </div>
                     ) : (

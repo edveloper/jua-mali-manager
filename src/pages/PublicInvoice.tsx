@@ -77,7 +77,7 @@ export default function PublicInvoice() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="sheet max-w-sm text-center py-8">
-          <p className="font-semibold">This invoice is not here</p>
+          <p className="font-semibold">This Invoice Is Not Here</p>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             The link may be incomplete, or it may have been cancelled. Ask whoever sent
             it to you for a new one.

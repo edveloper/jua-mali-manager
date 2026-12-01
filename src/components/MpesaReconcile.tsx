@@ -89,7 +89,7 @@ export function MpesaReconcile({ sales, salePayments, entries, isImporting, onIm
   return (
     <div className="space-y-3">
       <div className="sheet space-y-2">
-        <p className="font-medium">Paste your M-Pesa messages</p>
+        <p className="font-medium">Paste Your M-Pesa Messages</p>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Open M-Pesa in your messages, copy them, and paste here. Copy as many as you
           like at once. Nothing is sent to Safaricom. This only reads the text.
@@ -118,7 +118,7 @@ export function MpesaReconcile({ sales, salePayments, entries, isImporting, onIm
 
       {result && (
         <div className="sheet">
-          <p className="sheet-heading">Last check</p>
+          <p className="sheet-heading">Last Check</p>
           <div className="ledger-line ledger-rule">
             <span className="text-muted-foreground">Messages read</span>
             <span className="num">{result.entries_seen}</span>
@@ -142,7 +142,7 @@ export function MpesaReconcile({ sales, salePayments, entries, isImporting, onIm
       {entries.length > 0 && (
         <div className="sheet">
           <div className="flex items-baseline justify-between gap-4">
-            <span className="sheet-heading">Matched so far</span>
+            <span className="sheet-heading">Matched So Far</span>
             <span className="amount text-success">{money(matchedTotal)}</span>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
@@ -154,7 +154,7 @@ export function MpesaReconcile({ sales, salePayments, entries, isImporting, onIm
       {unmatchedIn.length > 0 && (
         <div className="sheet">
           <div className="flex items-baseline justify-between gap-4">
-            <span className="sheet-heading text-warning">Money in, no sale recorded</span>
+            <span className="sheet-heading text-warning">Money in, No Sale Recorded</span>
             <span className="amount text-warning">{money(unmatchedTotal)}</span>
           </div>
           <p className="text-xs text-muted-foreground mt-1 mb-2 leading-relaxed">
@@ -188,7 +188,7 @@ export function MpesaReconcile({ sales, salePayments, entries, isImporting, onIm
 
       {missingPayment.length > 0 && (
         <div className="sheet">
-          <span className="sheet-heading text-destructive">Recorded, but no money came</span>
+          <span className="sheet-heading text-destructive">Recorded, But No Money Came</span>
           <p className="text-xs text-muted-foreground mt-1 mb-2 leading-relaxed">
             These sales say M-Pesa and give a code, but that code is not in anything you
             have pasted. Either the code was typed wrong, or the payment never arrived.
@@ -215,7 +215,7 @@ export function MpesaReconcile({ sales, salePayments, entries, isImporting, onIm
 
       {noCode.length > 0 && (
         <div className="sheet">
-          <span className="sheet-heading">Cannot be checked</span>
+          <span className="sheet-heading">Cannot Be Checked</span>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
             {noCode.length} {noCode.length === 1 ? 'payment was' : 'payments were'} marked M-Pesa
             with no transaction code, worth{' '}

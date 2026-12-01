@@ -225,7 +225,7 @@ const Index = () => {
           </>
         ) : (
           <div className="sheet max-w-sm text-center space-y-3">
-            <p className="font-semibold">Taking longer than usual</p>
+            <p className="font-semibold">Taking Longer Than Usual</p>
             <p className="text-sm text-muted-foreground">Check your connection, then try again.</p>
             <Button className="w-full" onClick={() => window.location.reload()}>Try Again</Button>
           </div>
@@ -241,7 +241,7 @@ const Index = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
         <div className="sheet max-w-sm text-center space-y-3">
-          <p className="font-semibold">Almost there</p>
+          <p className="font-semibold">Almost There</p>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We could not finish setting up {pendingShopName}. Nothing is lost.
             Check your connection and try again.
@@ -575,7 +575,7 @@ const Index = () => {
                       className="text-xs h-8 px-2"
                       onClick={() => { setFollowToday(true); setViewDate(new Date()); }}
                     >
-                      Back to today
+                      Back to Today
                     </Button>
                   )}
                   <Button
@@ -641,7 +641,7 @@ const Index = () => {
                 onClick={() => goTo('products')}
                 className="sheet w-full text-left border-warning/50 bg-warning/5 pressable"
               >
-                <p className="text-sm font-semibold">Some items are missing prices</p>
+                <p className="text-sm font-semibold">Some Items Are Missing Prices</p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Without a cost price the app cannot work out your profit, so it will look better than it is.
                 </p>
@@ -698,7 +698,7 @@ const Index = () => {
                 onClick={() => goTo('alerts')}
                 className="sheet w-full text-left pressable"
               >
-                <p className="sheet-heading">Running low</p>
+                <p className="sheet-heading">Running Low</p>
                 <p className="text-lg amount text-warning mt-1">
                   {lowStockProducts.length} {lowStockProducts.length === 1 ? 'item' : 'items'}
                 </p>
@@ -780,14 +780,14 @@ const Index = () => {
               size="sm"
               onClick={() => setDeniView('in')}
             >
-              They owe me
+              They Owe Me
             </Button>
             <Button
               variant={deniView === 'out' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setDeniView('out')}
             >
-              I owe
+              I Owe
             </Button>
           </div>
         )}

@@ -191,6 +191,32 @@ export function ActivityLog({
     // An expense is linked only when the stock was paid for on the spot, so its
     // absence is what tells us the stock came in on credit.
     for (const m of stockMovements) {
+      /*
+       * Corrections, from a count or from the product form.
+       *
+       * Both are somebody saying the shelf is not what the app thinks, which is
+       * exactly the kind of thing an owner wants to see in a list of what
+       * happened. Until now neither appeared here at all: the loop only looked
+       * at restocks, so a stock take's shrinkage and a quantity edited by hand
+       * were both recorded and then shown to nobody.
+       */
+      if (m.reason === 'manual_adjustment') {
+        if (!recent(m.happenedAt)) continue;
+        out.push({
+          key: `adjust-${m.id}`,
+          at: new Date(m.happenedAt),
+          lens: 'stock',
+          title: `Stock corrected: ${m.productName}`,
+          // The note already carries both numbers, which is far more use after
+          // the fact than a bare difference.
+          detail: m.notes || `${m.quantity} ${m.movementType === 'out' ? 'off' : 'on'}`,
+          amount: m.totalCost,
+          actor: nameFor(m.createdBy),
+          muted: true,
+        });
+        continue;
+      }
+
       if (m.reason !== 'restock' || m.movementType !== 'in') continue;
 
       if (m.voidedAt) {

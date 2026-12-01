@@ -89,7 +89,7 @@ export function ProductList({
           the customer who puts four things on the counter. */}
       {onStartSale && products.length > 0 && (
         <Button variant="outline" className="w-full" onClick={onStartSale}>
-          <ShoppingCart className="h-4 w-4 mr-2" /> Sell several items at once
+          <ShoppingCart className="h-4 w-4 mr-2" /> Sell Several Items at Once
         </Button>
       )}
 
@@ -101,7 +101,7 @@ export function ProductList({
           {isOwner && !searchQuery && (
             <Button variant="outline" className="mt-4" onClick={onAdd}>
               <Plus className="h-4 w-4 mr-2" />
-              Add your first product
+              Add Your First Product
             </Button>
           )}
         </div>

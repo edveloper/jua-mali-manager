@@ -70,7 +70,7 @@ export function DataSharingCard() {
   return (
     <>
       <div className="sheet">
-        <p className="sheet-heading">Helping build the bigger picture</p>
+        <p className="sheet-heading">Helping Build the Bigger Picture</p>
         <p className="text-sm mt-2 leading-relaxed">
           We are putting together a picture of what things actually cost across the
           country, built from what shops like yours really sell. If you take part,
@@ -86,7 +86,7 @@ export function DataSharingCard() {
           ))}
         </div>
 
-        <p className="sheet-heading mt-4">Never, whatever you choose</p>
+        <p className="sheet-heading mt-4">Never, Whatever You Choose</p>
         <div className="mt-2 space-y-1.5">
           {NEVER.map((line) => (
             <div key={line} className="flex items-start gap-2">
@@ -112,11 +112,11 @@ export function DataSharingCard() {
             disabled={isSaving}
             onClick={() => set(false)}
           >
-            Stop sharing
+            Stop Sharing
           </Button>
         ) : (
           <Button className="w-full mt-3" disabled={isSaving} onClick={() => setAsking(true)}>
-            Take part
+            Take Part
           </Button>
         )}
 

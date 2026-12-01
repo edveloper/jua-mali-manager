@@ -61,7 +61,7 @@ export function InstallSheet({ onClose }: InstallSheetProps) {
 
       {!inSafari && (
         <div className="rounded-lg border border-warning/40 bg-warning/5 p-3">
-          <p className="text-sm font-medium">Open this page in Safari first</p>
+          <p className="text-sm font-medium">Open This Page in Safari First</p>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
             Adding to the home screen is most reliable from Safari on an{' '}
             {onIpad ? 'iPad' : 'iPhone'}. Copy the address, open Safari, and come back

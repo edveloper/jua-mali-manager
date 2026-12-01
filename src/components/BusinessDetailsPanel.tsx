@@ -155,10 +155,10 @@ export function BusinessDetailsPanel() {
   return (
     <div className="space-y-3">
       <div className="sheet space-y-3">
-        <p className="sheet-heading">Your shop</p>
+        <p className="sheet-heading">Your Shop</p>
 
         <div className="space-y-1.5">
-          <Label htmlFor="biz-name">Shop name</Label>
+          <Label htmlFor="biz-name">Shop Name</Label>
           <Input
             id="biz-name"
             value={form.name ?? ''}
@@ -194,7 +194,7 @@ export function BusinessDetailsPanel() {
 
       <div className="sheet space-y-3">
         <div>
-          <p className="sheet-heading">On your invoices</p>
+          <p className="sheet-heading">On Your Invoices</p>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
             This is what a customer sees at the top of the page. Everything except the
             shop name is optional.
@@ -239,7 +239,7 @@ export function BusinessDetailsPanel() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="biz-address">Where you are</Label>
+          <Label htmlFor="biz-address">Where You Are</Label>
           <Input
             id="biz-address"
             placeholder="e.g. Biashara Street, Voi"
@@ -322,7 +322,7 @@ export function BusinessDetailsPanel() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="biz-branch">Branch name</Label>
+            <Label htmlFor="biz-branch">Branch Name</Label>
             <Input
               id="biz-branch"
               placeholder="e.g. Voi"
@@ -350,7 +350,7 @@ export function BusinessDetailsPanel() {
             className="flex-1"
             onClick={() => set({ vat_registered: false })}
           >
-            Not registered
+            Not Registered
           </Button>
           <Button
             variant={form.vat_registered ? 'default' : 'outline'}
@@ -363,7 +363,7 @@ export function BusinessDetailsPanel() {
 
         {form.vat_registered && (
           <div className="space-y-1.5">
-            <Label htmlFor="biz-vat">VAT number</Label>
+            <Label htmlFor="biz-vat">VAT Number</Label>
             <Input
               id="biz-vat"
               className="num"
@@ -380,7 +380,7 @@ export function BusinessDetailsPanel() {
 
       <div className="sheet space-y-3">
         <div>
-          <p className="sheet-heading">How they pay you</p>
+          <p className="sheet-heading">How They Pay You</p>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
             The part that turns a document into money. Whatever you fill in appears at the
             bottom of the invoice.
@@ -413,7 +413,7 @@ export function BusinessDetailsPanel() {
 
         {form.mpesa_kind === 'till' ? (
           <div className="space-y-1.5">
-            <Label htmlFor="biz-till">Till number</Label>
+            <Label htmlFor="biz-till">Till Number</Label>
             <Input
               id="biz-till"
               inputMode="numeric"
@@ -431,7 +431,7 @@ export function BusinessDetailsPanel() {
           <div className="space-y-1.5">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="biz-paybill">Business number</Label>
+                <Label htmlFor="biz-paybill">Business Number</Label>
                 <Input
                   id="biz-paybill"
                   inputMode="numeric"
@@ -442,7 +442,7 @@ export function BusinessDetailsPanel() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="biz-paybill-acc">Account number</Label>
+                <Label htmlFor="biz-paybill-acc">Account Number</Label>
                 <Input
                   id="biz-paybill-acc"
                   className="num"
@@ -460,7 +460,7 @@ export function BusinessDetailsPanel() {
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="biz-cheque">Cheques payable to</Label>
+          <Label htmlFor="biz-cheque">Cheques Payable To</Label>
           <Input
             id="biz-cheque"
             placeholder="Exactly as it should be written"
@@ -491,7 +491,7 @@ export function BusinessDetailsPanel() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="biz-acc">Account number</Label>
+          <Label htmlFor="biz-acc">Account Number</Label>
           <Input
             id="biz-acc"
             inputMode="numeric"
@@ -502,7 +502,7 @@ export function BusinessDetailsPanel() {
         </div>
 
         <div className="space-y-1.5">
-          <Label>When payment is due</Label>
+          <Label>When Payment Is Due</Label>
           <div className="grid grid-cols-4 gap-1.5">
             {TERMS.map((t) => (
               <Button
@@ -523,7 +523,7 @@ export function BusinessDetailsPanel() {
       </div>
 
       <Button className="w-full" onClick={handleSave} disabled={isSaving}>
-        {isSaving ? 'Saving...' : 'Save details'}
+        {isSaving ? 'Saving...' : 'Save Details'}
       </Button>
     </div>
   );

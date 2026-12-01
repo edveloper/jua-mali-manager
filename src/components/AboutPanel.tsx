@@ -31,7 +31,7 @@ export function AboutPanel() {
       </div>
 
       <div className="sheet space-y-2 text-sm">
-        <p className="sheet-heading">Who it is for</p>
+        <p className="sheet-heading">Who It Is For</p>
         <p className="text-muted-foreground leading-relaxed">
           Small businesses, the ones that actually run on cash, credit and memory. It is
           priced so a shop taking a few thousand a day can justify it without thinking
@@ -40,7 +40,7 @@ export function AboutPanel() {
       </div>
 
       <div className="sheet space-y-2 text-sm">
-        <p className="sheet-heading">What it will not do</p>
+        <p className="sheet-heading">What It Will Not Do</p>
         <p className="text-muted-foreground leading-relaxed">
           It will not tell you how to run your shop, and it is not a bank. It writes
           down what you did and shows you the total. What you do about it is yours.
@@ -48,7 +48,7 @@ export function AboutPanel() {
       </div>
 
       <div className="sheet space-y-2">
-        <p className="sheet-heading">A word on your numbers</p>
+        <p className="sheet-heading">A Word on Your Numbers</p>
         <p className="text-sm text-muted-foreground leading-relaxed">
           They are only as good as what goes in. Leave an item without a cost price and
           there is nothing to work profit out from, so the day will look better than it

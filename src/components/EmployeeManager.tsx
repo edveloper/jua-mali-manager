@@ -294,7 +294,7 @@ export function EmployeeManager() {
           </p>
 
           <div className="space-y-2">
-            <Label htmlFor="empName">Their name</Label>
+            <Label htmlFor="empName">Their Name</Label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -309,7 +309,7 @@ export function EmployeeManager() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="empIdentifier">Phone number or email</Label>
+            <Label htmlFor="empIdentifier">Phone Number or Email</Label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -328,7 +328,7 @@ export function EmployeeManager() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="empPassword">Temporary password</Label>
+            <Label htmlFor="empPassword">Temporary Password</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -345,7 +345,7 @@ export function EmployeeManager() {
           </div>
 
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? 'Adding...' : 'Add them'}
+            {isSubmitting ? 'Adding...' : 'Add Them'}
           </Button>
         </form>
       )}
@@ -389,7 +389,7 @@ export function EmployeeManager() {
 
               {resettingId === employee.id && (
                 <div className="pt-3 border-t border-border/70 space-y-2">
-                  <Label htmlFor={`pw-${employee.id}`}>Temporary password</Label>
+                  <Label htmlFor={`pw-${employee.id}`}>Temporary Password</Label>
                   <Input
                     id={`pw-${employee.id}`}
                     type="text"
@@ -407,7 +407,7 @@ export function EmployeeManager() {
                     onClick={() => handleResetPassword(employee)}
                     disabled={isResetting || newPassword.length < 6}
                   >
-                    {isResetting ? 'Setting...' : 'Set this password'}
+                    {isResetting ? 'Setting...' : 'Set This Password'}
                   </Button>
                 </div>
               )}

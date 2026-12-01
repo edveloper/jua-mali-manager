@@ -66,7 +66,7 @@ export function DayBook({
 
         {deniPaidBack > 0 && (
           <div className="ledger-line">
-            <span className="font-medium">Credit paid back</span>
+            <span className="font-medium">Credit Paid Back</span>
             <span className="amount text-success">{money(deniPaidBack)}</span>
           </div>
         )}
@@ -94,7 +94,7 @@ export function DayBook({
         </button>
 
         <div className="ledger-line ledger-total">
-          <span className="font-semibold">{dateLabel === "Today's" ? 'Take-home' : `Take-home, ${dateLabel}`}</span>
+          <span className="font-semibold">{dateLabel === "Today's" ? 'Take-Home' : `Take-Home, ${dateLabel}`}</span>
           <span className={`text-2xl amount ${isLoss ? 'text-destructive' : 'text-success'}`}>
             {money(takeHome)}
           </span>
@@ -109,7 +109,7 @@ export function DayBook({
               onClick={() => onNavigate('credit')}
               className="sheet text-left pressable"
             >
-              <p className="sheet-heading">Owed to you</p>
+              <p className="sheet-heading">Owed to You</p>
               <p className="text-lg amount text-warning mt-1">{money(owedToYou)}</p>
             </button>
           )}
@@ -119,7 +119,7 @@ export function DayBook({
               onClick={() => onNavigate('alerts')}
               className="sheet text-left pressable"
             >
-              <p className="sheet-heading">Running low</p>
+              <p className="sheet-heading">Running Low</p>
               <p className="text-lg amount text-warning mt-1">
                 {lowStockCount} {lowStockCount === 1 ? 'item' : 'items'}
               </p>
@@ -134,7 +134,7 @@ export function DayBook({
         className="sheet w-full text-left pressable"
       >
         <div className="flex items-baseline justify-between gap-4">
-          <span className="sheet-heading">Stock you are holding</span>
+          <span className="sheet-heading">Stock You Are Holding</span>
           <span className="amount">{money(stockValue)}</span>
         </div>
         {stockRetailValue > 0 && (
