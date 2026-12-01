@@ -1,12 +1,17 @@
 import { openDb, PENDING_STORE } from '@/lib/localCache';
 
 /**
- * Sales made with no signal, held until there is some.
+ * Work done with no signal, held until there is some.
  *
  * Reading offline was the easy half. This is the half that decides whether the
  * app survives a market with patchy coverage, because a shopkeeper who cannot
  * record a sale stops reaching for their phone and goes back to the exercise
  * book, and they do not come back.
+ *
+ * It began with sales and now carries spending and deliveries too, through
+ * the same queue rather than three of them. Three ways of surviving a dropped
+ * connection would be two too many, and the extra ones are always where the
+ * bug lives.
  *
  * The rule agreed before any of this was written: if two phones are offline and
  * both sell the last crate, both sales go through and the stock goes negative.
@@ -16,17 +21,58 @@ import { openDb, PENDING_STORE } from '@/lib/localCache';
  * from that.
  */
 
-export interface QueuedSale {
+export type QueuedKind = 'sale' | 'expense' | 'restock';
+
+export interface QueuedOp {
   /** Named on the phone before the first attempt, reused for every retry. */
   opId: string;
   shopId: string;
-  lines: { product_id: string; quantity: number; unit_price: number | null }[];
-  payments: { method: string; amount: number; reference: string | null }[];
+  kind: QueuedKind;
+  /** Whatever that kind of operation needs. Shape is the caller's business. */
+  payload: Record<string, unknown>;
+  queuedAt: number;
+  attempts: number;
+}
+
+/*
+ * What a queued sale looked like before anything else could be queued.
+ *
+ * A phone can be holding one of these right now, written by the version
+ * installed on it, and that sale is somebody's takings. Reading it back has to
+ * keep working, so rows with no `kind` are read as sales and their fields
+ * lifted into a payload.
+ */
+interface LegacyQueuedSale {
+  opId: string;
+  shopId: string;
+  kind?: undefined;
+  lines: unknown;
+  payments: unknown;
   customerId: string | null;
   creditAmount: number;
   queuedAt: number;
   attempts: number;
 }
+
+const isLegacy = (row: QueuedOp | LegacyQueuedSale): row is LegacyQueuedSale =>
+  (row as QueuedOp).kind === undefined;
+
+const normalise = (row: QueuedOp | LegacyQueuedSale): QueuedOp => {
+  if (!isLegacy(row)) return row;
+  return {
+    opId: row.opId,
+    shopId: row.shopId,
+    kind: 'sale',
+    payload: {
+      lines: row.lines,
+      payments: row.payments,
+      customerId: row.customerId,
+      creditAmount: row.creditAmount,
+    },
+    queuedAt: row.queuedAt,
+    attempts: row.attempts,
+  };
+};
 
 /**
  * Is this worth retrying, or is it a refusal that will never change?
@@ -67,17 +113,17 @@ export const looksLikeNoSignal = (error: unknown): boolean => {
   );
 };
 
-export const enqueueSale = async (sale: QueuedSale): Promise<void> => {
+export const enqueueOp = async (op: QueuedOp): Promise<void> => {
   const db = await openDb();
   if (!db) return;
   try {
-    db.transaction(PENDING_STORE, 'readwrite').objectStore(PENDING_STORE).put(sale);
+    db.transaction(PENDING_STORE, 'readwrite').objectStore(PENDING_STORE).put(op);
   } catch {
     // Nothing useful to do. The caller has already been told it did not send.
   }
 };
 
-export const pendingSales = async (shopId: string): Promise<QueuedSale[]> => {
+export const pendingOps = async (shopId: string): Promise<QueuedOp[]> => {
   const db = await openDb();
   if (!db || !shopId) return [];
 
@@ -85,9 +131,20 @@ export const pendingSales = async (shopId: string): Promise<QueuedSale[]> => {
     try {
       const request = db.transaction(PENDING_STORE, 'readonly').objectStore(PENDING_STORE).getAll();
       request.onsuccess = () => {
-        const all = (request.result ?? []) as QueuedSale[];
-        // Oldest first, so a queue drains in the order things actually happened.
-        resolve(all.filter((s) => s.shopId === shopId).sort((a, b) => a.queuedAt - b.queuedAt));
+        const all = (request.result ?? []) as (QueuedOp | LegacyQueuedSale)[];
+        /*
+         * Oldest first, so a queue drains in the order things actually
+         * happened. That matters more now than it did with sales alone: a
+         * delivery and the sales out of it have to land in that order, or the
+         * stock dips negative on the way through for no reason anybody could
+         * explain afterwards.
+         */
+        resolve(
+          all
+            .map(normalise)
+            .filter((op) => op.shopId === shopId)
+            .sort((a, b) => a.queuedAt - b.queuedAt)
+        );
       };
       request.onerror = () => resolve([]);
     } catch {
@@ -96,7 +153,7 @@ export const pendingSales = async (shopId: string): Promise<QueuedSale[]> => {
   });
 };
 
-export const removeSale = async (opId: string): Promise<void> => {
+export const removeOp = async (opId: string): Promise<void> => {
   const db = await openDb();
   if (!db) return;
   try {

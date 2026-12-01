@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Expense, ExpenseDraft } from '@/types/inventory';
 import { useToast } from '@/hooks/use-toast';
 import { dateKey } from '@/lib/dates';
+import { enqueueOp, looksLikeNoSignal } from '@/lib/saleQueue';
 import {
   differenceInCalendarDays,
   eachDayOfInterval,
@@ -153,12 +154,19 @@ export const useExpenses = (currentPeriodSales: number = 0) => {
 
   const addExpense = async (expense: ExpenseDraft) => {
     if (!shop?.id) return;
-    const { error } = await supabase.from('expenses').insert([{
-      shop_id: shop.id,
+
+    /*
+     * Named on the phone before the first attempt, and kept for every retry,
+     * so a reply that goes missing cannot turn one payment into two.
+     */
+    const opId = crypto.randomUUID();
+    const row = {
       category: expense.category,
       is_cost_of_sales: expense.isCostOfSales ?? false,
       description: expense.description,
       amount: expense.amount,
+      // The day it was spent. A payment made on Tuesday with no signal is
+      // still a Tuesday payment when it reaches the server on Thursday.
       date: expense.date,
       expense_type: expense.expenseType,
       recurrence_unit: expense.recurrenceUnit,
@@ -166,11 +174,50 @@ export const useExpenses = (currentPeriodSales: number = 0) => {
       payment_method: expense.paymentMethod ?? null,
       effective_from: expense.effectiveFrom || null,
       effective_to: expense.effectiveTo || null,
-    }]);
+    };
 
-    if (!error) {
-      toast({ title: "Expense recorded" });
+    try {
+      const { error } = await (supabase.rpc as unknown as (
+        fn: string,
+        args: Record<string, unknown>,
+      ) => Promise<{ error: { message?: string; code?: string } | null }>)(
+        'record_expense_once',
+        { p_shop_id: shop.id, p_client_op_id: opId, p_expense: row }
+      );
+      if (error) throw error;
+
+      toast({ title: 'Expense Recorded' });
       fetchExpenses();
+    } catch (error) {
+      /*
+       * Somebody paid a supplier, typed it in, and the network was gone.
+       *
+       * Before this, that entry simply vanished and the only record left was
+       * their memory. Nobody types a payment in twice, so losing it is losing
+       * it: the figure is wrong from then on and nothing on screen ever says
+       * why. Keeping it costs a line in a queue.
+       */
+      if (looksLikeNoSignal(error)) {
+        await enqueueOp({
+          opId,
+          shopId: shop.id,
+          kind: 'expense',
+          payload: { expense: row },
+          queuedAt: Date.now(),
+          attempts: 0,
+        });
+        toast({
+          title: 'Saved on This Phone',
+          description: 'No network. It will be sent as soon as you have signal.',
+        });
+        return;
+      }
+
+      toast({
+        title: 'Could Not Record It',
+        description: (error as { message?: string })?.message,
+        variant: 'destructive',
+      });
     }
   };
 
@@ -275,7 +322,9 @@ export const useExpenses = (currentPeriodSales: number = 0) => {
   return { 
     expenses, 
     isLoading, 
-    addExpense, 
+    addExpense,
+    /** So a drained queue can put what it sent on screen. */
+    refreshExpenses: fetchExpenses, 
     deleteExpense,
     quickAddTOT, 
     getTotalExpenses: () => expenses.reduce((sum, e) => sum + e.amount, 0),

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, ChevronDown, ArrowLeft, Search, ShoppingCart, Receipt, HandCoins, CloudUpload, BarChart3, FileText, Smartphone, Download, Package, History } from 'lucide-react';
 import { SectionIndex, BackTo, SectionRow } from '@/components/SectionIndex';
@@ -199,13 +199,23 @@ const Index = () => {
 
   const { user, loading: authLoading, isOwner, can, shop, shops, shopMember, membershipResolved, signOut, pendingShopName, refreshShopData } = useAuth();
 
+  /*
+   * Held in a ref because of declaration order, not by preference.
+   *
+   * Draining the offline queue can land spending as well as sales, and
+   * spending lives in useExpenses -- which is set up after useInventory,
+   * because it needs this month's sales from it. The ref is what lets the
+   * earlier hook reach the later one without making that a circle.
+   */
+  const expensesRefresh = useRef<() => void>(() => {});
+
   const {
     products, sales, allSales, stockMovements, allStockMovements, isLoading: inventoryLoading,
     addProduct, bulkImportProducts, updateProduct, deleteProduct,
     recordBasketSale, voidSale, voidRestock, restockProduct, getLowStockProducts, getStats, searchProducts,
     pendingSaleCount, drainPendingSales, linkProductsToCatalog, applyCostsToPastSales,
     salePayments
-  } = useInventory();
+  } = useInventory(() => expensesRefresh.current());
 
   const {
     customers, creditSales, payments: creditPayments, addCustomer,
@@ -258,8 +268,12 @@ const Index = () => {
     })
     .reduce((sum, s) => sum + Number(s.totalAmount || 0), 0);
 
-  const { expenses, addExpense, deleteExpense, quickAddTOT, getAccruedExpensesForDate, getCashSpentForDate, getExpenseTotalForRange } =
+  const { expenses, addExpense, deleteExpense, quickAddTOT, refreshExpenses, getAccruedExpensesForDate, getCashSpentForDate, getExpenseTotalForRange } =
     useExpenses(currentMonthSales);
+
+  useEffect(() => {
+    expensesRefresh.current = refreshExpenses;
+  }, [refreshExpenses]);
 
   const isAppLoading = authLoading || (inventoryLoading && !shopMember);
 
@@ -617,7 +631,10 @@ const Index = () => {
               <CloudUpload className="h-4 w-4 text-primary shrink-0" />
               <p className="text-xs leading-snug flex-1">
                 <span className="font-semibold">
-                  {pendingSaleCount} {pendingSaleCount === 1 ? 'sale' : 'sales'} waiting to send
+                  {/* "Entries" rather than "sales": the queue holds spending
+                      and deliveries now too, and naming only one of them is
+                      how somebody concludes the other two were lost. */}
+                  {pendingSaleCount} {pendingSaleCount === 1 ? 'entry' : 'entries'} waiting to send
                 </span>
                 <span className="text-muted-foreground">
                   {/* Telling somebody to tap while their phone has no signal is

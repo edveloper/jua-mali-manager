@@ -8,7 +8,7 @@ import type { RestockInput } from '@/types/inventory';
 import { cacheRead, cacheWrite } from '@/lib/localCache';
 import { toTitleCase } from '@/lib/titleCase';
 import { totalProfit } from '@/lib/profit';
-import { enqueueSale, pendingSales, removeSale, looksLikeNoSignal } from '@/lib/saleQueue';
+import { enqueueOp, pendingOps, removeOp, looksLikeNoSignal, QueuedOp } from '@/lib/saleQueue';
 
 /*
  * The generated Supabase types are produced from the live schema, so they do
@@ -41,7 +41,14 @@ export interface BasketPayment {
  */
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export const useInventory = () => {
+export const useInventory = (
+  /*
+   * Called once a drain has landed spending or deliveries, because those show
+   * up on screens owned by other hooks. Without it the queue empties, the
+   * server has the entries, and the spending list on screen still does not.
+   */
+  onQueueDrained?: () => void
+) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [allSalesRaw, setAllSales] = useState<Sale[]>([]);
   const [salePayments, setSalePayments] = useState<SalePayment[]>([]);
@@ -65,7 +72,7 @@ export const useInventory = () => {
 
   const refreshPendingCount = async () => {
     if (!shop?.id) { setPendingCount(0); return; }
-    setPendingCount((await pendingSales(shop.id)).length);
+    setPendingCount((await pendingOps(shop.id)).length);
   };
 
   const fetchProducts = async () => {
@@ -546,13 +553,16 @@ export const useInventory = () => {
        * would change nothing.
        */
       if (looksLikeNoSignal(error)) {
-        await enqueueSale({
+        await enqueueOp({
           opId,
           shopId: shop.id,
-          lines: lineRows,
-          payments: paymentRows,
-          customerId: credit?.customerId ?? null,
-          creditAmount: round2(credit?.amount ?? 0),
+          kind: 'sale',
+          payload: {
+            lines: lineRows,
+            payments: paymentRows,
+            customerId: credit?.customerId ?? null,
+            creditAmount: round2(credit?.amount ?? 0),
+          },
           queuedAt: Date.now(),
           attempts: 0,
         });
@@ -580,45 +590,86 @@ export const useInventory = () => {
    * the same named sale, so retrying costs a wasted request and never a
    * duplicate.
    */
+  /*
+   * One queued thing, sent.
+   *
+   * Every kind goes to a wrapper that claims the operation's name before doing
+   * any work, so a retry after a reply that never arrived is recognised rather
+   * than repeated. That is the whole reason a queue is safe to have.
+   */
+  const sendOp = async (op: QueuedOp) => {
+    const p = op.payload;
+
+    if (op.kind === 'expense') {
+      return callRpc('record_expense_once', {
+        p_shop_id: op.shopId,
+        p_client_op_id: op.opId,
+        p_expense: p.expense,
+      });
+    }
+
+    if (op.kind === 'restock') {
+      return callRpc('record_restock_once', {
+        p_shop_id: op.shopId,
+        p_client_op_id: op.opId,
+        ...(p.args as Record<string, unknown>),
+      });
+    }
+
+    return callRpc('record_sale_once', {
+      p_shop_id: op.shopId,
+      p_client_op_id: op.opId,
+      p_lines: p.lines,
+      p_payments: p.payments,
+      p_customer_id: p.customerId,
+      p_credit_amount: p.creditAmount,
+    });
+  };
+
   const drainPendingSales = async (options?: { manual?: boolean }) => {
     if (!shop?.id || drainingRef.current) return;
     drainingRef.current = true;
 
     try {
-      const waiting = await pendingSales(shop.id);
+      const waiting = await pendingOps(shop.id);
       if (waiting.length === 0) return;
 
       let sent = 0;
-      for (const sale of waiting) {
-        const { error } = await callRpc('record_sale_once', {
-          p_shop_id: sale.shopId,
-          p_client_op_id: sale.opId,
-          p_lines: sale.lines,
-          p_payments: sale.payments,
-          p_customer_id: sale.customerId,
-          p_credit_amount: sale.creditAmount,
-        });
+      const kindsSent = new Set<QueuedOp['kind']>();
+
+      for (const op of waiting) {
+        const { error } = await sendOp(op);
 
         if (error) {
-          // Still no signal: stop and keep the rest for next time. A real
-          // refusal would repeat on every drain, so it is dropped rather than
-          // left to jam the queue forever.
+          /*
+           * Still no signal: stop and keep the rest for next time.
+           *
+           * Stopping rather than skipping on is what keeps the order. A
+           * delivery that fails and is stepped over would let the sales out of
+           * it land first, and the stock would dip negative on the way through
+           * for a reason nobody could reconstruct later.
+           */
           if (looksLikeNoSignal(error)) break;
-          console.error('A queued sale was refused outright:', error);
+          console.error(`A queued ${op.kind} was refused outright:`, error);
         }
 
-        await removeSale(sale.opId);
+        await removeOp(op.opId);
+        kindsSent.add(op.kind);
         sent += 1;
       }
 
       if (sent > 0) {
         toast({
-          title: sent === 1 ? 'Sale sent' : `${sent} sales sent`,
+          title: sent === 1 ? 'One entry sent' : `${sent} entries sent`,
           description: 'What you recorded offline is now on the server.',
         });
         await fetchProducts();
         await fetchSales();
         await fetchSalePayments();
+        // A delivery writes a movement and, when it was paid for, an expense;
+        // both live on screens this hook does not own.
+        if (kindsSent.has('restock')) await fetchStockMovements();
+        if (kindsSent.has('restock') || kindsSent.has('expense')) onQueueDrained?.();
       } else if (options?.manual) {
         /*
          * Somebody tapped and nothing happened, so say why.
@@ -630,13 +681,13 @@ export const useInventory = () => {
          */
         toast({
           title: 'Still no network',
-          description: 'Your sales are safe on this phone and will go as soon as there is signal.',
+          description: 'Everything you recorded is safe on this phone and will go as soon as there is signal.',
         });
       }
     } catch (error) {
       // A fetch that rejects rather than returning an error would otherwise
       // escape as an unhandled rejection, which is silent everywhere.
-      console.error('Could not send the waiting sales:', error);
+      console.error('Could not send what was waiting:', error);
       if (options?.manual) {
         toast({
           title: 'Could not send them yet',
@@ -696,34 +747,71 @@ export const useInventory = () => {
     // owner toggles. Two gates that can disagree is one gate too many.
     if (!shop?.id) return null;
 
+    /*
+     * Named before the first attempt, and the name is kept for every retry.
+     * The same uuid is what lets the server tell a retry from a second
+     * delivery when a reply goes missing.
+     */
+    const opId = crypto.randomUUID();
+    const args = {
+      p_product_id: productId,
+      // Two ways of saying the same delivery. Whichever was used, the
+      // totals go in and the database derives the cost per unit, because
+      // 2,500 for a carton of 24 is not a number that survives a round trip
+      // through a rounded unit price.
+      p_quantity: packCount ? null : quantity,
+      p_unit_cost: packCount ? null : unitCost,
+      p_pack_count: packCount ?? null,
+      p_units_per_pack: packCount ? unitsPerPack : null,
+      p_pack_cost: packCount ? packCost : null,
+      // Worked out now, so a delivery sent three hours later is still recorded
+      // on the day it actually arrived.
+      p_happened_at: instantForDate(happenedAt),
+      p_notes: notes || null,
+      p_allocation_mode: allocationMode,
+      p_paid_now: paidNow,
+      p_supplier_id: supplierId ?? null,
+      p_payment_method: paymentMethod ?? null,
+    };
+
     try {
-      const { data, error } = await supabase.rpc('record_product_restock_atomic', {
+      const { data, error } = await callRpc('record_restock_once', {
         p_shop_id: shop.id,
-        p_product_id: productId,
-        // Two ways of saying the same delivery. Whichever was used, the
-        // totals go in and the database derives the cost per unit, because
-        // 2,500 for a carton of 24 is not a number that survives a round trip
-        // through a rounded unit price.
-        p_quantity: packCount ? null : quantity,
-        p_unit_cost: packCount ? null : unitCost,
-        p_pack_count: packCount ?? null,
-        p_units_per_pack: packCount ? unitsPerPack : null,
-        p_pack_cost: packCount ? packCost : null,
-        p_happened_at: instantForDate(happenedAt),
-        p_notes: notes || null,
-        p_allocation_mode: allocationMode,
-        p_paid_now: paidNow,
-        p_supplier_id: supplierId ?? null,
-        p_payment_method: paymentMethod ?? null,
+        p_client_op_id: opId,
+        ...args,
       });
       if (error) throw error;
 
-      toast({ title: "Restock recorded" });
+      toast({ title: 'Restock Recorded' });
       await fetchProducts();
       await fetchStockMovements();
       return Array.isArray(data) ? data[0] : data;
     } catch (error: any) {
-      toast({ title: "Restock failed", description: error.message, variant: "destructive" });
+      /*
+       * A delivery lost to a dead network is worse than a lost sale.
+       *
+       * The goods are on the shelf either way, so the stock figure is now
+       * wrong and stays wrong until somebody counts. Nobody re-types a
+       * delivery note from memory, so it is kept and sent later.
+       */
+      if (looksLikeNoSignal(error)) {
+        await enqueueOp({
+          opId,
+          shopId: shop.id,
+          kind: 'restock',
+          payload: { args },
+          queuedAt: Date.now(),
+          attempts: 0,
+        });
+        await refreshPendingCount();
+        toast({
+          title: 'Saved on This Phone',
+          description: 'No network. The delivery will be sent as soon as you have signal.',
+        });
+        return { queued: true };
+      }
+
+      toast({ title: 'Restock Failed', description: error.message, variant: 'destructive' });
       return null;
     }
   };
