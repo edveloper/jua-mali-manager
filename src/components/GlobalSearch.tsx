@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Search, Package, User } from 'lucide-react';
+import { Search, Package, User, Compass } from 'lucide-react';
 import { Modal } from '@/components/Modal';
 import { Input } from '@/components/ui/input';
 import { Product, Customer } from '@/types/inventory';
 import { money } from '@/lib/money';
+import { Destination, findDestinations } from '@/lib/destinations';
 
 interface GlobalSearchProps {
   products: Product[];
@@ -11,6 +12,9 @@ interface GlobalSearchProps {
   onClose: () => void;
   onPickProduct: (product: Product) => void;
   onPickCustomer: () => void;
+  /** Search finds places as well as things. */
+  onPickDestination: (destination: Destination) => void;
+  isOwner: boolean;
 }
 
 const LIMIT = 6;
@@ -27,7 +31,7 @@ const LIMIT = 6;
  * order, and a phone number for a customer. Both lists are capped, because a
  * search that returns ninety rows has not answered anything.
  */
-export function GlobalSearch({ products, customers, onClose, onPickProduct, onPickCustomer }: GlobalSearchProps) {
+export function GlobalSearch({ products, customers, onClose, onPickProduct, onPickCustomer, onPickDestination, isOwner }: GlobalSearchProps) {
   const [term, setTerm] = useState('');
 
   const query = term.trim().toLowerCase();
@@ -56,7 +60,13 @@ export function GlobalSearch({ products, customers, onClose, onPickProduct, onPi
     [customers, query]
   );
 
-  const nothing = words.length > 0 && foundProducts.length === 0 && foundCustomers.length === 0;
+  const foundPlaces = useMemo(() => findDestinations(query, isOwner), [query, isOwner]);
+
+  const nothing =
+    words.length > 0 &&
+    foundProducts.length === 0 &&
+    foundCustomers.length === 0 &&
+    foundPlaces.length === 0;
 
   return (
     <Modal title="Search" onClose={onClose}>
@@ -66,11 +76,33 @@ export function GlobalSearch({ products, customers, onClose, onPickProduct, onPi
           autoFocus
           value={term}
           onChange={(e) => setTerm(e.target.value)}
-          placeholder="An item or a customer"
-          aria-label="Search for an item or a customer"
+          placeholder="An item, a customer or a screen"
+          aria-label="Search for an item, a customer or a screen"
           className="pl-9"
         />
       </div>
+
+      {foundPlaces.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="sheet-heading px-1">Places</p>
+          <div className="sheet p-0 overflow-hidden divide-y divide-border/70">
+            {foundPlaces.map((place) => (
+              <button
+                key={place.id}
+                type="button"
+                onClick={() => { onClose(); onPickDestination(place); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[48px] text-left active:bg-muted transition-colors"
+              >
+                <Compass className="h-4 w-4 text-primary shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{place.label}</p>
+                  <p className="text-xs text-muted-foreground truncate">{place.hint}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {foundProducts.length > 0 && (
         <div className="space-y-1.5">
@@ -129,9 +161,9 @@ export function GlobalSearch({ products, customers, onClose, onPickProduct, onPi
 
       {words.length === 0 && (
         <p className="text-sm text-muted-foreground text-center py-6 leading-relaxed">
-          Type part of an item name or a customer's name.
+          Type part of an item name, a customer's name, or
           <br />
-          Tap an item to sell it.
+          where you want to go &mdash; try "spending" or "stock".
         </p>
       )}
     </Modal>

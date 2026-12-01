@@ -60,9 +60,18 @@ export function Navigation({
   canRecordExpenses = false,
   onPrimaryAction,
 }: NavigationProps) {
+  /*
+   * The bar is places, not actions.
+   *
+   * Selling is the one thing done constantly, and it is the button in the
+   * middle, so it was never a place. Having it on the bar as well cost a slot
+   * and, worse, put Stock underneath a word that does not mean stock: the only
+   * way to learn where stock lived was to be told. A tab that has to be
+   * explained is not navigation.
+   */
   const ownerTabs: NavItem[] = [
     { id: 'dashboard', label: 'Home', icon: Home, covers: ['alerts'] },
-    { id: 'products', label: 'Sell', icon: Package, covers: ['stock'] },
+    { id: 'products', label: 'Stock', icon: Package, covers: ['stock'] },
     { id: 'credit', label: 'Credit', icon: Users, badge: deniCount },
     { id: 'money', label: 'Money', icon: Wallet, covers: ['spending'] },
   ];
@@ -71,7 +80,7 @@ export function Navigation({
   // door they cannot walk through.
   const employeeTabs: NavItem[] = [
     { id: 'dashboard', label: 'Home', icon: Home, covers: ['alerts'] },
-    { id: 'products', label: 'Sell', icon: Package, covers: ['stock'] },
+    { id: 'products', label: 'Stock', icon: Package, covers: ['stock'] },
     ...(canManageDeni ? [{ id: 'credit' as TabType, label: 'Credit', icon: Users, badge: deniCount }] : []),
     ...(canRecordExpenses ? [{ id: 'spending' as TabType, label: 'Spending', icon: Receipt }] : []),
   ];

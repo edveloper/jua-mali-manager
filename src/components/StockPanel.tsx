@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { differenceInDays, format } from 'date-fns';
 import { Product, Sale } from '@/types/inventory';
 import { Button } from '@/components/ui/button';
@@ -28,19 +28,25 @@ interface StockPanelProps {
   }>) => Promise<{ inserted: number; error: any }>;
   /** Pointing already-typed products at the shared catalogue. */
   onLinkToCatalog?: (pairs: { productId: string; canonicalId: string }[]) => Promise<number>;
+  /*
+   * Counting takes over the screen. The item list lives underneath this panel
+   * now, and showing it below a half-finished count sheet is two lists of the
+   * same products again, one of them live.
+   */
+  onBusyChange?: (busy: boolean) => void;
   onRecordCount: (
     lines: { product_id: string; counted_qty: number }[]
   ) => Promise<{ items_counted: number; items_short: number; items_over: number; shrinkage_value: number } | null>;
 }
 
 type Mode = 'snapshot' | 'counting' | 'result';
-type SortKey = 'value' | 'quantity' | 'name';
 
 const DEAD_AFTER_DAYS = 30;
 
-export function StockPanel({ products, sales, takes, onRecordCount, onImportProducts, onLinkToCatalog }: StockPanelProps) {
+export function StockPanel({ products, sales, takes, onRecordCount, onImportProducts, onLinkToCatalog, onBusyChange }: StockPanelProps) {
   const [mode, setMode] = useState<Mode>('snapshot');
-  const [sortKey, setSortKey] = useState<SortKey>('value');
+
+  useEffect(() => { onBusyChange?.(mode !== 'snapshot'); }, [mode, onBusyChange]);
   const [counts, setCounts] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [result, setResult] = useState<
@@ -91,12 +97,18 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
 
   const deadValue = deadStock.reduce((sum, row) => sum + row.value, 0);
 
-  const sorted = useMemo(() => {
-    const list = [...stocked];
-    if (sortKey === 'value') return list.sort((a, b) => b.costPrice * b.quantity - a.costPrice * a.quantity);
-    if (sortKey === 'quantity') return list.sort((a, b) => b.quantity - a.quantity);
-    return list.sort((a, b) => a.name.localeCompare(b.name));
-  }, [stocked, sortKey]);
+  /*
+   * The count sheet, A to Z.
+   *
+   * It used to follow whichever sort the list above was using, which meant
+   * counting a shelf in order of cost value. Somebody counting works down the
+   * shelf and looks each thing up by name, so the one order that helps is
+   * alphabetical.
+   */
+  const sorted = useMemo(
+    () => [...stocked].sort((a, b) => a.name.localeCompare(b.name)),
+    [stocked]
+  );
 
   const enteredLines = Object.entries(counts)
     .filter(([, value]) => value.trim() !== '' && Number.isFinite(Number(value)))
@@ -268,47 +280,13 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-1.5">
-        {([['value', 'By cost value'], ['quantity', 'By how many'], ['name', 'A–Z']] as const).map(([key, label]) => (
-          <Button
-            key={key}
-            variant={sortKey === key ? 'default' : 'outline'}
-            size="sm"
-            className="text-xs"
-            onClick={() => setSortKey(key)}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
-
-      <div className="sheet p-0 overflow-hidden">
-        {/* An unlabelled column of numbers in a money app is a guess. */}
-        <div className="flex items-baseline gap-3 px-4 py-2 border-b border-border bg-muted/40">
-          <span className="sheet-heading flex-1">Item</span>
-          <span className="sheet-heading shrink-0 w-12 text-right">Have</span>
-          <span className="sheet-heading shrink-0 w-20 text-right">Cost Value</span>
-        </div>
-        <div className="divide-y divide-border/70">
-          {sorted.map((product) => {
-            const low = product.quantity <= product.lowStockThreshold;
-            return (
-              <div key={product.id} className="flex items-baseline gap-3 px-4 py-2.5">
-                <span className="flex-1 min-w-0 truncate text-sm">{product.name}</span>
-                <span className={`num text-sm shrink-0 w-12 text-right ${low ? 'text-warning font-medium' : 'text-muted-foreground'}`}>
-                  {product.quantity}
-                </span>
-                <span className="amount text-sm shrink-0 w-20 text-right">
-                  {money(product.costPrice * product.quantity)}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <p className="text-xs text-muted-foreground px-4 py-2.5 border-t border-border/70">
-          Cost value is what that much stock cost you, not what it sells for.
-        </p>
-      </div>
+      {/*
+        * The item list used to be here as well as on the Stock screen below.
+        * Two lists of the same products, one you could act on and one you
+        * could only read, is a choice nobody wants to make. The readable one
+        * went: every item is in the list underneath, where it can be edited,
+        * restocked or sold, and it already shows what each one cost.
+        */}
 
       {onLinkToCatalog && <CatalogMatchPanel products={products} onLink={onLinkToCatalog} />}
 

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, ChevronLeft, ChevronRight, ChevronDown, ArrowLeft, Search, ShoppingCart, Receipt, HandCoins, CloudUpload } from 'lucide-react';
+import { Loader2, ChevronLeft, ChevronRight, ChevronDown, ArrowLeft, Search, ShoppingCart, Receipt, HandCoins, CloudUpload, BarChart3, FileText, Smartphone, Download, Package, History } from 'lucide-react';
+import { SectionIndex, BackTo, SectionRow } from '@/components/SectionIndex';
+import { Destination, DESTINATIONS } from '@/lib/destinations';
 import { format, subDays, addDays, isSameDay } from 'date-fns';
 import { useInventory, BasketLine, BasketPayment } from '@/hooks/useInventory';
 import { useCredit } from '@/hooks/useCredit';
@@ -54,20 +56,68 @@ import { Product } from '@/types/inventory';
 import { PAYMENT_METHODS, methodLabel } from '@/lib/payment';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 
 /** Screens reached from More, which get a back arrow instead of a nav slot. */
+/*
+ * What is inside Money, said in words rather than left to a one-word tab.
+ *
+ * Spending is first because it is one of the two things that were hardest to
+ * find, and a list is read from the top. The descriptions are the point: on
+ * the old row of tabs, "Export" could not tell anybody it held the statement
+ * their bank asks for.
+ */
+/** Looked up by name so a shortcut cannot point at a screen that is gone. */
+const DESTINATION_BY_ID = Object.fromEntries(DESTINATIONS.map((d) => [d.id, d])) as Record<string, Destination>;
+
+const MONEY_SECTIONS: SectionRow[] = [
+  {
+    id: 'spending',
+    label: 'Spending',
+    description: 'What you paid out, and what your stock cost you',
+    icon: Receipt,
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    description: 'Takings, profit and tax over any stretch of days',
+    icon: BarChart3,
+  },
+  {
+    id: 'invoices',
+    label: 'Invoices',
+    description: 'Bills you have raised, and who has paid them',
+    icon: FileText,
+  },
+  {
+    id: 'mpesa',
+    label: 'M-Pesa',
+    description: 'Check your M-Pesa messages against recorded sales',
+    icon: Smartphone,
+  },
+  {
+    id: 'export',
+    label: 'Export',
+    description: 'Spreadsheets, and a statement for the bank',
+    icon: Download,
+  },
+];
+
 const SUB_SCREENS: TabType[] = ['more', 'staff', 'activity', 'business', 'help', 'privacy', 'contact', 'about', 'alerts', 'delete-account'];
 
 /**
- * Where the back arrow goes.
+ * Where the back arrow goes when nothing better is known.
  *
  * More is no longer a tab, so it cannot be the fallback for everything: from
  * More itself, and from the low stock list reached off Home, back means the
- * dashboard. Everything else was opened from More and returns there.
+ * dashboard. Everything else used to be reachable only through More, so More
+ * was a safe guess. It is not any more -- Activity is a tile on Home and
+ * anything can be reached by name from the search -- so this is only the
+ * fallback, and the screen you actually came from wins.
  */
 const backTarget = (tab: TabType): TabType =>
   tab === 'more' || tab === 'alerts' ? 'dashboard' : 'more';
+
 
 const SCREEN_TITLES: Partial<Record<TabType, string>> = {
   more: 'Account',
@@ -85,7 +135,14 @@ const SCREEN_TITLES: Partial<Record<TabType, string>> = {
 const Index = () => {
   const [activeTab, setActiveTab] = useState<TabType>('dashboard');
   // Controlled so Reports can send the owner to Export, where the files live.
-  const [moneyTab, setMoneyTab] = useState('reports');
+  /*
+   * null is the index. Money used to open on Reports, which meant the other
+   * four screens only existed if you noticed the row of tabs above them.
+   */
+  const [moneyTab, setMoneyTab] = useState<string | null>(null);
+  const [returnTo, setReturnTo] = useState<TabType | null>(null);
+  /** Counting the shelf takes the whole screen; the item list stands down. */
+  const [countingShelf, setCountingShelf] = useState(false);
   const [showSale, setShowSale] = useState(false);
   const [showQuickActions, setShowQuickActions] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -98,7 +155,6 @@ const Index = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [sellingProduct, setSellingProduct] = useState<Product | null>(null);
   const [restockingProduct, setRestockingProduct] = useState<Product | null>(null);
-  const [productsView, setProductsView] = useState<'sell' | 'stock'>('sell');
   const [deniView, setDeniView] = useState<'in' | 'out'>('in');
   const [viewDate, setViewDate] = useState(new Date());
 
@@ -332,13 +388,23 @@ const Index = () => {
   const missingPriceCount = products.filter((p) => Number(p.sellingPrice || 0) <= 0).length;
 
   const goTo = (tab: TabType) => {
+    /*
+     * Remember the room you were standing in before opening a door off it, so
+     * back means back rather than "the menu somebody else would have used".
+     */
+    if (SUB_SCREENS.includes(tab)) {
+      // Whatever it was -- a tab, or More itself on the way to Staff.
+      if (tab !== activeTab) setReturnTo(activeTab);
+    } else {
+      setReturnTo(null);
+    }
+
+    // 'stock' and 'products' are now the same screen. The two names survive
+    // because other places still ask for one or the other by name.
     if (tab === 'stock') {
-      setProductsView('stock');
       setActiveTab('products');
       return;
     }
-    // Tapping Sell always means selling, even if Stock was the last thing open.
-    if (tab === 'products') setProductsView('sell');
     // An owner has no Spending tab: it is a section of Money. Staff have no
     // Money tab, so for them it stays a place of its own.
     if (tab === 'spending' && isOwner) {
@@ -346,7 +412,25 @@ const Index = () => {
       setActiveTab('money');
       return;
     }
+    // Money opens on its list of sections, never on whatever was read last.
+    if (tab === 'money') setMoneyTab(null);
     setActiveTab(tab);
+  };
+
+  /*
+   * Going straight to a screen by name, from the search box.
+   *
+   * goTo knows tabs; the screens inside Money are not tabs, so this is the one
+   * place that knows both. Everything the search can offer has to land
+   * somewhere real, or the search has told a lie.
+   */
+  const openDestination = (destination: Destination) => {
+    if (destination.moneySection && isOwner) {
+      setMoneyTab(destination.moneySection);
+      setActiveTab('money');
+      return;
+    }
+    goTo(destination.tab);
   };
 
   const handleSaveProduct = async (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => {
@@ -455,7 +539,7 @@ const Index = () => {
             <>
               <button
                 type="button"
-                onClick={() => setActiveTab(backTarget(activeTab))}
+                onClick={() => setActiveTab(returnTo ?? backTarget(activeTab))}
                 className="-ml-2 p-2 text-muted-foreground"
                 aria-label="Back"
               >
@@ -606,7 +690,7 @@ const Index = () => {
               {[
                 { label: 'Sale', icon: ShoppingCart, show: true, onClick: () => setShowSale(true) },
                 {
-                  label: 'Spending',
+                  label: 'New Expense',
                   icon: Receipt,
                   show: isOwner || can('record_expenses'),
                   onClick: () => { goTo('spending'); setOpenExpenseForm((n) => n + 1); },
@@ -705,6 +789,38 @@ const Index = () => {
               </button>
             )}
 
+            {/*
+              * The row above is things to do. This is things to look at.
+              *
+              * Both were buried in the same way: the figures are in Money, the
+              * log is behind the More menu, and neither is named on the bar.
+              * Putting them on the screen everybody lands on is cheaper than
+              * teaching anybody where they live.
+              */}
+            {isOwner && (
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { label: 'Reports', icon: BarChart3, go: () => openDestination(DESTINATION_BY_ID.reports) },
+                  { label: 'Spending', icon: Receipt, go: () => openDestination(DESTINATION_BY_ID.spending) },
+                  { label: 'Stock', icon: Package, go: () => goTo('products') },
+                  { label: 'Activity', icon: History, go: () => goTo('activity') },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={item.go}
+                      className="sheet flex flex-col items-center justify-center gap-1.5 py-3 min-h-[64px] pressable"
+                    >
+                      <Icon className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-[11px] font-medium leading-tight text-center">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {isOwner && daySales.length > 0 && (
               <CashUp
                 dateLabel={isToday ? 'today' : format(viewDate, 'MMM d')}
@@ -729,26 +845,15 @@ const Index = () => {
           </>
         )}
 
+        {/*
+          * One screen, not two behind a toggle.
+          *
+          * The figures and the tools sit on top, the items themselves below.
+          * Splitting them meant choosing between "what is it worth" and "what
+          * is there" before you had seen either, and the toggle was the second
+          * row of tabs that made Stock feel buried.
+          */}
         {activeTab === 'products' && isOwner && (
-          <div className="grid grid-cols-2 gap-1.5">
-            <Button
-              variant={productsView === 'sell' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setProductsView('sell')}
-            >
-              Sell
-            </Button>
-            <Button
-              variant={productsView === 'stock' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setProductsView('stock')}
-            >
-              Stock
-            </Button>
-          </div>
-        )}
-
-        {activeTab === 'products' && isOwner && productsView === 'stock' && (
           <StockPanel
             products={products}
             sales={sales}
@@ -756,10 +861,11 @@ const Index = () => {
             onRecordCount={recordCount}
             onImportProducts={bulkImportProducts}
             onLinkToCatalog={linkProductsToCatalog}
+            onBusyChange={setCountingShelf}
           />
         )}
 
-        {activeTab === 'products' && (!isOwner || productsView === 'sell') && (
+        {activeTab === 'products' && !countingShelf && (
           <ProductList
             products={products}
             onSearch={searchProducts}
@@ -841,14 +947,16 @@ const Index = () => {
         )}
 
         {activeTab === 'money' && isOwner && (
-          <Tabs value={moneyTab} onValueChange={setMoneyTab}>
-            <TabsList className="w-full grid grid-cols-5 gap-1 p-1">
-              <TabsTrigger value="reports" className="text-xs px-1">Reports</TabsTrigger>
-              <TabsTrigger value="spending" className="text-xs px-1">Spending</TabsTrigger>
-              <TabsTrigger value="invoices" className="text-xs px-1">Invoices</TabsTrigger>
-              <TabsTrigger value="mpesa" className="text-xs px-1">M-Pesa</TabsTrigger>
-              <TabsTrigger value="export" className="text-xs px-1">Export</TabsTrigger>
-            </TabsList>
+          <Tabs value={moneyTab ?? ''} onValueChange={setMoneyTab}>
+            {moneyTab === null && (
+              <SectionIndex
+                rows={MONEY_SECTIONS}
+                onOpen={(id) => setMoneyTab(id)}
+              />
+            )}
+            {moneyTab !== null && (
+              <BackTo label="Money" onBack={() => setMoneyTab(null)} />
+            )}
             <TabsContent value="spending" className="pt-3">
               <ExpenseManager
                 openFormSignal={openExpenseForm}
@@ -1042,6 +1150,8 @@ const Index = () => {
           onClose={() => setShowSearch(false)}
           onPickProduct={(product) => { setSellingProduct(product); setShowSale(true); }}
           onPickCustomer={() => { goTo('credit'); setDeniView('in'); }}
+          onPickDestination={openDestination}
+          isOwner={isOwner}
         />
       )}
       {sendingInvoice && (
