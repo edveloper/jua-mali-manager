@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Product, Sale, SalePayment, DashboardStats, StockMovement } from '@/types/inventory';
@@ -7,6 +7,7 @@ import { instantForDate } from '@/lib/dates';
 import type { RestockInput } from '@/types/inventory';
 import { cacheRead, cacheWrite } from '@/lib/localCache';
 import { toTitleCase } from '@/lib/titleCase';
+import { totalProfit } from '@/lib/profit';
 import { enqueueSale, pendingSales, removeSale, looksLikeNoSignal } from '@/lib/saleQueue';
 
 /*
@@ -42,7 +43,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export const useInventory = () => {
   const [products, setProducts] = useState<Product[]>([]);
-  const [allSales, setAllSales] = useState<Sale[]>([]);
+  const [allSalesRaw, setAllSales] = useState<Sale[]>([]);
   const [salePayments, setSalePayments] = useState<SalePayment[]>([]);
   const [allStockMovements, setAllStockMovements] = useState<StockMovement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -257,6 +258,36 @@ export const useInventory = () => {
     fetchSalePayments();
     fetchStockMovements();
   }, [shop?.id]);
+
+  /*
+   * Profit, but only where somebody actually recorded a cost.
+   *
+   * price minus cost is the right sum right up until there is no cost, and
+   * then it quietly becomes price minus nothing. A shop that forgot to fill in
+   * one field was not told anything: the sale was simply booked at a hundred
+   * per cent margin and folded into take-home, so the item they knew least
+   * about looked like the best thing they sold.
+   *
+   * A real zero is different and stays a number. A haircut costs the barber
+   * nothing in materials, so its profit genuinely is the whole price. That is
+   * what this needs the product for: tracks_stock is what separates "costs
+   * nothing" from "nobody said".
+   */
+  const serviceIds = useMemo(
+    () => new Set(products.filter((product) => product.tracksStock === false).map((product) => product.id)),
+    [products]
+  );
+
+  const allSales = useMemo(
+    () =>
+      allSalesRaw.map((sale) => {
+        const costed = sale.costPrice > 0 || serviceIds.has(sale.productId);
+        return costed
+          ? sale
+          : { ...sale, profit: null };
+      }),
+    [allSalesRaw, serviceIds]
+  );
 
   // Everything that adds up money uses this. allSales exists only so the day
   // list can show a cancelled sale struck through rather than vanishing.
@@ -712,7 +743,8 @@ export const useInventory = () => {
       totalStockValue: products.reduce((sum, p) => sum + (p.tracksStock === false ? 0 : p.costPrice * p.quantity), 0),
       totalStockRetailValue: products.reduce((sum, p) => sum + (p.tracksStock === false ? 0 : p.sellingPrice * p.quantity), 0),
       todaySales: todaySalesData.reduce((sum, s) => sum + (Number(s.totalAmount) || 0), 0),
-      todayProfit: todaySalesData.reduce((sum, s) => sum + (Number(s.profit) || 0), 0)
+      // Only what can be worked out; an unrecorded cost is not a zero cost.
+      todayProfit: totalProfit(todaySalesData).known
     };
   };
 
@@ -733,6 +765,50 @@ export const useInventory = () => {
     window.addEventListener('online', onBack);
     return () => window.removeEventListener('online', onBack);
   }, [shop?.id]);
+
+  /*
+   * Bring sales recorded with no cost back into profit.
+   *
+   * Deliberately not automatic. Writing today's cost onto an old sale is an
+   * assumption -- it is not what was paid at the time -- so it happens only
+   * when somebody asks for it, having been told that in the same sentence as
+   * the button. Still far closer to the truth than a hundred per cent margin.
+   */
+  const applyCostsToPastSales = async () => {
+    if (!shop?.id || !isOwner) return null;
+
+    const { data, error } = await callRpc('apply_current_cost_to_uncosted_sales', {
+      p_shop_id: shop.id,
+      p_product_id: null,
+    });
+
+    if (error) {
+      toast({
+        title: 'Could not update those sales',
+        description: error.message,
+        variant: 'destructive',
+      });
+      return null;
+    }
+
+    const row = (Array.isArray(data) ? data[0] : data) as
+      | { out_sales_updated?: number; out_products_touched?: number }
+      | null;
+    const updated = Number(row?.out_sales_updated ?? 0);
+
+    await fetchSales();
+
+    toast({
+      title: updated === 0
+        ? 'Nothing to update'
+        : `${updated} ${updated === 1 ? 'sale' : 'sales'} now counted`,
+      description: updated === 0
+        ? 'Those items still have no cost on them. Add a cost first.'
+        : 'Profit has been worked out again using what those items cost you now.',
+    });
+
+    return updated;
+  };
 
   return {
     products,
@@ -777,6 +853,7 @@ export const useInventory = () => {
           (p.barcode ?? '').toLowerCase().includes(query)
       );
     },
+    applyCostsToPastSales,
     refreshProducts: fetchProducts
   };
 };

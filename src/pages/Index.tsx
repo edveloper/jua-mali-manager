@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, ChevronDown, ArrowLeft, Search, ShoppingCart, Receipt, HandCoins, CloudUpload, BarChart3, FileText, Smartphone, Download, Package, History } from 'lucide-react';
 import { SectionIndex, BackTo, SectionRow } from '@/components/SectionIndex';
 import { Destination, DESTINATIONS } from '@/lib/destinations';
+import { totalProfit } from '@/lib/profit';
 import { format, subDays, addDays, isSameDay } from 'date-fns';
 import { useInventory, BasketLine, BasketPayment } from '@/hooks/useInventory';
 import { useCredit } from '@/hooks/useCredit';
@@ -202,7 +203,7 @@ const Index = () => {
     products, sales, allSales, stockMovements, allStockMovements, isLoading: inventoryLoading,
     addProduct, bulkImportProducts, updateProduct, deleteProduct,
     recordBasketSale, voidSale, voidRestock, restockProduct, getLowStockProducts, getStats, searchProducts,
-    pendingSaleCount, drainPendingSales, linkProductsToCatalog,
+    pendingSaleCount, drainPendingSales, linkProductsToCatalog, applyCostsToPastSales,
     salePayments
   } = useInventory();
 
@@ -324,7 +325,13 @@ const Index = () => {
   const daySales = sales.filter((s) => isSameDay(new Date(s.createdAt), viewDate));
   const daySalesWithVoided = allSales.filter((s) => isSameDay(new Date(s.createdAt), viewDate));
   const daySalesTotal = daySales.reduce((sum, s) => sum + Number(s.totalAmount || 0), 0);
-  const dayProfit = daySales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
+  /*
+   * Sales with no cost behind them are left out rather than counted at
+   * full margin. dayProfitUnknown is how the day's figures say so.
+   */
+  const dayProfitTotal = totalProfit(daySales);
+  const dayProfit = dayProfitTotal.known;
+  const dayProfitUnknown = dayProfitTotal.unknownCount;
   const daySpent = getAccruedExpensesForDate(viewDate, { includeInventoryPurchases: false });
 
   // What was sold on credit today. Read from the credit book rather than from the
@@ -759,6 +766,7 @@ const Index = () => {
                 byMethod={byMethod}
                 spent={daySpent}
                 takeHome={dayProfit - daySpent}
+                uncostedSales={dayProfitUnknown}
                 stockValue={stats.totalStockValue}
                 stockRetailValue={stats.totalStockRetailValue ?? 0}
                 owedToYou={getTotalOwed()}
@@ -981,6 +989,7 @@ const Index = () => {
                 salePayments={salePayments}
                 stockPurchases={stockMovements.filter((m) => m.reason === 'restock' && m.movementType === 'in')}
                 businessCategory={resolveBusinessType(shop?.business_category)}
+                onApplyCostsToPastSales={applyCostsToPastSales}
                 onGoToExport={() => setMoneyTab('export')}
               />
             </TabsContent>

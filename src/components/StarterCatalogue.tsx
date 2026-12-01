@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Loader2 } from 'lucide-react';
+import { Check, Loader2, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
@@ -58,7 +58,8 @@ export function StarterCatalogue({ existingNames, onImportProducts, onDone }: St
 
   const [stage, setStage] = useState<Stage>('pick');
   const [picked, setPicked] = useState<Record<string, boolean>>({});
-  const [prices, setPrices] = useState<Record<string, { sell: string; have: string }>>({});
+  const [prices, setPrices] = useState<Record<string, { cost: string; sell: string; have: string }>>({});
+  const [term, setTerm] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   const already = useMemo(
@@ -91,6 +92,29 @@ export function StarterCatalogue({ existingNames, onImportProducts, onDone }: St
       .sort((a, b) => a.category.localeCompare(b.category));
   }, [catalog, trades, already]);
 
+  /*
+   * A trade's list is still forty to a hundred entries, which is a lot of
+   * scrolling to find the one thing you know you sell. Searching narrows what
+   * is shown and never touches what is already ticked, so hunting for one item
+   * cannot quietly undo the twenty before it.
+   */
+  const shown = useMemo(() => {
+    const q = term.trim().toLowerCase();
+    if (!q) return offered;
+    return offered
+      .map((group) => ({
+        category: group.category,
+        items: group.items.filter(
+          (entry) =>
+            entry.name.toLowerCase().includes(q) ||
+            entry.category.toLowerCase().includes(q) ||
+            (entry.brand ?? '').toLowerCase().includes(q) ||
+            entry.aliases.some((alias) => alias.toLowerCase().includes(q))
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [offered, term]);
+
   const chosen = useMemo(
     () => offered.flatMap((g) => g.items).filter((entry) => picked[entry.id]),
     [offered, picked]
@@ -101,12 +125,12 @@ export function StarterCatalogue({ existingNames, onImportProducts, onDone }: St
     setIsSaving(true);
 
     const rows = chosen.map((entry) => {
-      const typed = prices[entry.id] ?? { sell: '', have: '' };
+      const typed = prices[entry.id] ?? { cost: '', sell: '', have: '' };
       const isService = entry.kind === 'service';
       return {
         name: entry.name,
         category: entry.category,
-        costPrice: 0,
+        costPrice: Number(typed.cost) || 0,
         sellingPrice: Number(typed.sell) || 0,
         minPrice: null,
         maxPrice: null,
@@ -148,56 +172,102 @@ export function StarterCatalogue({ existingNames, onImportProducts, onDone }: St
     return (
       <div className="space-y-3">
         <div className="sheet">
-          <p className="sheet-heading">What Do They Go For?</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Leave any of them blank and fill it in later. Nothing is lost.
+          <p className="sheet-heading">What They Cost and What They Go For</p>
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+            What it costs you matters as much as what you sell it for &mdash; without
+            it, every sale of that item reads as pure profit. You can leave any of
+            these and fill them in later; nothing is lost either way.
           </p>
         </div>
 
-        <div className="sheet p-0 overflow-hidden">
-          <div className="flex items-baseline gap-3 px-4 py-2 border-b border-border bg-muted/40">
-            <span className="sheet-heading flex-1">Item</span>
-            <span className="sheet-heading shrink-0 w-20 text-center">Sells For</span>
-            <span className="sheet-heading shrink-0 w-16 text-center">You Have</span>
-          </div>
-          <div className="divide-y divide-border/70">
-            {chosen.map((entry) => {
-              const isService = entry.kind === 'service';
-              const typed = prices[entry.id] ?? { sell: '', have: '' };
-              return (
-                <div key={entry.id} className="flex items-center gap-3 px-4 py-2">
-                  <span className="flex-1 min-w-0 text-sm">
-                    <span className="truncate">{entry.name}</span>
-                    {isService && (
-                      <span className="text-xs text-muted-foreground ml-1.5">service</span>
-                    )}
-                  </span>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    className="w-20 h-9 text-center shrink-0"
-                    aria-label={`What ${entry.name} sells for`}
-                    value={typed.sell}
-                    onChange={(e) =>
-                      setPrices((p) => ({ ...p, [entry.id]: { ...typed, sell: e.target.value } }))
-                    }
-                  />
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    // A service has no shelf, so there is nothing to type here.
-                    disabled={isService}
-                    className="w-16 h-9 text-center shrink-0"
-                    aria-label={`How many ${entry.name} you have`}
-                    value={isService ? '' : typed.have}
-                    onChange={(e) =>
-                      setPrices((p) => ({ ...p, [entry.id]: { ...typed, have: e.target.value } }))
-                    }
-                  />
+        <div className="sheet p-0 overflow-hidden divide-y divide-border/70">
+          {chosen.map((entry) => {
+            const isService = entry.kind === 'service';
+            const typed = prices[entry.id] ?? { cost: '', sell: '', have: '' };
+            const type = (field: 'cost' | 'sell' | 'have', value: string) =>
+              setPrices((p) => ({ ...p, [entry.id]: { ...typed, [field]: value } }));
+
+            const cost = Number(typed.cost) || 0;
+            const sell = Number(typed.sell) || 0;
+
+            return (
+              <div key={entry.id} className="px-4 py-3 space-y-2">
+                <p className="text-sm font-medium">
+                  {entry.name}
+                  {isService && (
+                    <span className="text-xs text-muted-foreground font-normal ml-1.5">service</span>
+                  )}
+                </p>
+
+                {/*
+                  * Three fields on their own line rather than squeezed beside
+                  * the name. Each one is then wide enough to read what it is
+                  * for, which is what stops a cost being left out by accident.
+                  */}
+                <div className="grid grid-cols-3 gap-2">
+                  <label className="space-y-1">
+                    <span className="block text-[11px] text-muted-foreground">
+                      {isService ? 'Costs You' : 'It Costs You'}
+                    </span>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      className="h-9 text-center"
+                      placeholder="0"
+                      value={typed.cost}
+                      onChange={(e) => type('cost', e.target.value)}
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="block text-[11px] text-muted-foreground">Sells For</span>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      className="h-9 text-center"
+                      placeholder="0"
+                      value={typed.sell}
+                      onChange={(e) => type('sell', e.target.value)}
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="block text-[11px] text-muted-foreground">You Have</span>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      // A service has no shelf, so there is nothing to count.
+                      disabled={isService}
+                      className="h-9 text-center"
+                      placeholder={isService ? '—' : '0'}
+                      value={isService ? '' : typed.have}
+                      onChange={(e) => type('have', e.target.value)}
+                    />
+                  </label>
                 </div>
-              );
-            })}
-          </div>
+
+                {/*
+                  * Said at the moment it can be fixed.
+                  *
+                  * A price with no cost behind it is what makes the first sale
+                  * look like pure profit, and by the time that shows up in the
+                  * day's figures the sale has already been recorded wrong.
+                  */}
+                {sell > 0 && cost <= 0 && !isService && (
+                  <p className="text-xs text-warning">
+                    No cost yet, so this will look like all profit.
+                  </p>
+                )}
+                {sell > 0 && cost > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {sell > cost
+                      ? `You make KSh ${sell - cost} on each one.`
+                      : 'You would lose money on each one.'}
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div className="flex gap-2">
@@ -224,7 +294,27 @@ export function StarterCatalogue({ existingNames, onImportProducts, onDone }: St
         </p>
       </div>
 
-      {offered.map((group) => (
+      <div className="relative">
+        <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+        <Input
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          placeholder="Find something in the list"
+          aria-label="Search this list"
+          className="pl-9"
+        />
+      </div>
+
+      {term.trim() && shown.length === 0 && (
+        <div className="sheet">
+          <p className="text-sm text-muted-foreground">
+            Nothing in the list matches &ldquo;{term.trim()}&rdquo;. You can still add it
+            yourself once you are done here.
+          </p>
+        </div>
+      )}
+
+      {shown.map((group) => (
         <div key={group.category} className="sheet p-0 overflow-hidden">
           <p className="sheet-heading px-4 py-2 border-b border-border bg-muted/40">
             {group.category}

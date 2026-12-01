@@ -9,6 +9,12 @@ interface DayBookProps {
   deniPaidBack: number;
   spent: number;
   takeHome: number;
+  /*
+   * Sales left out of take-home because nobody recorded what the item
+   * cost. Shown rather than swallowed: the figure is too low by a known
+   * amount, which is a different thing from being right.
+   */
+  uncostedSales?: number;
   /** Money actually received today, keyed by method. Excludes credit. */
   byMethod: { method: string; label: string; amount: number }[];
   stockValue: number;
@@ -33,6 +39,7 @@ export function DayBook({
   byMethod,
   spent,
   takeHome,
+  uncostedSales = 0,
   stockValue,
   stockRetailValue,
   owedToYou,
@@ -99,6 +106,13 @@ export function DayBook({
             {money(takeHome)}
           </span>
         </div>
+
+        {uncostedSales > 0 && (
+          <p className="text-xs text-warning pt-1">
+            {uncostedSales === 1 ? '1 sale is' : `${uncostedSales} sales are`} not counted
+            here &mdash; no cost recorded for what was sold.
+          </p>
+        )}
       </div>
 
       {(owedToYou > 0 || lowStockCount > 0) && (

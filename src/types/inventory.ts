@@ -110,7 +110,21 @@ export interface Sale {
   voidedAt?: string | null;
   voidedBy?: string | null;
   totalAmount: number;
-  profit: number;
+  /*
+   * null when nobody recorded what the item cost, which is not the same as
+   * zero.
+   *
+   * It used to be a number always, worked out as price minus cost. With no
+   * cost on file that is price minus nothing, so the app reported a hundred
+   * per cent margin and quietly folded it into take-home. Somebody who forgot
+   * to fill in one field was told their batteries were their best product.
+   *
+   * A genuine zero still exists and is still a number: a haircut costs the
+   * barber nothing in materials, and its profit really is the whole price.
+   * The difference between that and an unanswered question is the whole point
+   * of this being nullable.
+   */
+  profit: number | null;
   isCredit?: boolean;
   customerId?: string;
   createdAt: Date;

@@ -5,6 +5,7 @@ import { Sale, CreditSale, StockMovement, Expense, SalePayment } from '@/types/i
 import { Button } from '@/components/ui/button';
 import { methodLabel } from '@/lib/payment';
 import { money } from '@/lib/money';
+import { totalProfit } from '@/lib/profit';
 import {
   format, startOfDay, endOfDay, subDays, startOfMonth, endOfMonth, subMonths,
   isWithinInterval, differenceInCalendarDays, eachDayOfInterval, eachMonthOfInterval,
@@ -26,6 +27,8 @@ interface SalesReportsProps {
   stockPurchases?: StockMovement[];
   businessCategory?: string;
   /** Sends the owner to Money -> Export, where every downloadable file lives. */
+  /** Owner-initiated repair for sales recorded with no cost. */
+  onApplyCostsToPastSales?: () => Promise<number | null>;
   onGoToExport: () => void;
 }
 
@@ -72,8 +75,10 @@ export function SalesReports({
   expenses = [],
   salePayments = [],
   stockPurchases = [],
+  onApplyCostsToPastSales,
   onGoToExport,
 }: SalesReportsProps) {
+  const [isFixingCosts, setIsFixingCosts] = useState(false);
   // The question somebody opens Reports to answer is almost always about
   // today. A month is a review, and reviews get chosen.
   const [rangeType, setRangeType] = useState<RangeType>('today');
@@ -118,7 +123,15 @@ export function SalesReports({
     const periodPurchases = stockPurchases.filter((p) => inRange(p.happenedAt));
 
     const totalSales = periodSales.reduce((sum, s) => sum + Number(s.totalAmount || 0), 0);
-    const grossProfit = periodSales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
+    /*
+     * Only the sales we can actually work out.
+     *
+     * Summing a missing cost as nothing is the same bug as calling it a
+     * hundred per cent margin, just quieter: the total still looks finished.
+     * The gap comes back alongside the figure so the screen can say so.
+     */
+    const profitSoFar = totalProfit(periodSales);
+    const grossProfit = profitSoFar.known;
     const onDeni = periodCredits.reduce((sum, c) => sum + Number(c.amount || 0), 0);
     const deniPaidBack = getCreditPaymentsTotalForRange
       ? getCreditPaymentsTotalForRange(start, end)
@@ -145,13 +158,16 @@ export function SalesReports({
 
     const runningCosts = Math.max(0, allOtherCosts - costOfSalesSpend);
 
-    const byItem = new Map<string, { qty: number; revenue: number; profit: number }>();
+    const byItem = new Map<string, { qty: number; revenue: number; profit: number; costed: boolean }>();
     for (const s of periodSales) {
       const key = s.productName || 'Unknown';
-      const row = byItem.get(key) || { qty: 0, revenue: 0, profit: 0 };
+      const row = byItem.get(key) || { qty: 0, revenue: 0, profit: 0, costed: true };
       row.qty += Number(s.quantity || 0);
       row.revenue += Number(s.totalAmount || 0);
-      row.profit += Number(s.profit || 0);
+      // One uncosted sale makes the whole item's profit a guess, so the
+      // row says so rather than showing a number built from part of it.
+      if (s.profit === null || s.profit === undefined) row.costed = false;
+      else row.profit += Number(s.profit);
       byItem.set(key, row);
     }
     const topItems = [...byItem.entries()]
@@ -253,6 +269,8 @@ export function SalesReports({
       onDeni, deniPaidBack, runningCosts,
       // Unchanged on purpose: the same shillings, told apart.
       takeHome: grossProfit - costOfSalesSpend - runningCosts,
+      uncostedSales: profitSoFar.unknownCount,
+      uncostedRevenue: profitSoFar.unknownRevenue,
       topItems, categorySpend, methodSplit, trend, trendByMonth: byMonth, tradingDays,
       averageDay: tradingDays ? totalSales / tradingDays : 0,
       restockSpend: periodPurchases.reduce((sum, p) => sum + Number(p.totalCost || 0), 0),
@@ -443,6 +461,49 @@ export function SalesReports({
           </span>
         </div>
 
+        {/*
+          * Said next to the number it changes, not on some other screen.
+          *
+          * Leaving these sales out makes take-home too low, which is the
+          * honest direction to be wrong in: the alternative counted them at
+          * full margin and made it too high, with nothing on screen admitting
+          * either. A figure with a known hole in it beats a figure with a
+          * hidden one.
+          */}
+        {report.uncostedSales > 0 && (
+          <div className="mt-3 space-y-2">
+            <p className="text-xs text-warning leading-relaxed">
+              {report.uncostedSales === 1 ? '1 sale is' : `${report.uncostedSales} sales are`} left
+              out of profit &mdash; KSh {money(report.uncostedRevenue)} of takings whose items had
+              no cost recorded when they sold. Fill in what those items cost you on the Stock
+              screen and new sales will count straight away.
+            </p>
+
+            {/*
+              * The sales already recorded need their own button, because
+              * fixing the product does not fix them: a sale keeps the cost it
+              * was recorded with, which is right, and a blank is what it kept.
+              * Writing today's cost backwards is an assumption, so somebody
+              * presses this rather than it happening to them.
+              */}
+            {onApplyCostsToPastSales && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs"
+                disabled={isFixingCosts}
+                onClick={async () => {
+                  setIsFixingCosts(true);
+                  await onApplyCostsToPastSales();
+                  setIsFixingCosts(false);
+                }}
+              >
+                {isFixingCosts ? 'Working…' : 'Count Them Using Today’s Costs'}
+              </Button>
+            )}
+          </div>
+        )}
+
         {report.tradingDays > 0 && (
           <p className="text-xs text-muted-foreground mt-3">
             {report.tradingDays} {report.tradingDays === 1 ? 'day' : 'days'} with sales, averaging
@@ -490,7 +551,14 @@ export function SalesReports({
             <div className="mt-2 divide-y divide-border/70">
               {report.topItems.slice(0, 8).map((item) => (
                 <div key={item.name} className="flex items-baseline gap-3 py-2">
-                  <span className="flex-1 min-w-0 truncate text-sm">{item.name}</span>
+                  <span className="flex-1 min-w-0 text-sm">
+                    <span className="truncate">{item.name}</span>
+                    {/* Named here because this is the list somebody scans, and
+                        the fix is on the item rather than on the report. */}
+                    {!item.costed && (
+                      <span className="text-xs text-warning ml-1.5">no cost</span>
+                    )}
+                  </span>
                   <span className="text-xs text-muted-foreground num shrink-0">{item.qty} sold</span>
                   <span className="amount text-sm shrink-0 w-20 text-right">{money(item.revenue)}</span>
                 </div>
