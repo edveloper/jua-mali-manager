@@ -167,8 +167,14 @@ const scoreAgainst = (queryNorm: string, queryTokens: string[], candidate: strin
 };
 
 export interface MatchOptions {
-  /** The shop's trade, so its own vocabulary is offered before anyone else's. */
-  businessType?: string | null;
+  /*
+   * Every trade the shop does, so its own vocabulary is offered before anyone
+   * else's. A list rather than one word because the real shops are not one
+   * thing: the bar does food, the chemist sells cosmetics, the salon sells the
+   * products it uses on you. Storing one trade meant half of each of those
+   * shops was invisible to the catalogue.
+   */
+  businessTypes?: string[] | null;
   limit?: number;
   /** Below this, a suggestion is noise and is better not shown. */
   threshold?: number;
@@ -178,8 +184,8 @@ export interface MatchOptions {
  * The suggestions to show under the name field.
  *
  * A match is scored against the entry's own name and every alias, and the best
- * of those wins. Entries belonging to this shop's trade are then lifted above
- * the rest, which is what stops a hardware being offered sukuma wiki when both
+ * of those wins. Entries belonging to any trade this shop does are then
+ * lifted above the rest, which is what stops a hardware being offered sukuma wiki when both
  * happen to contain the same letters.
  */
 export const matchCatalog = (
@@ -187,7 +193,8 @@ export const matchCatalog = (
   catalog: CanonicalProduct[],
   options: MatchOptions = {}
 ): CatalogMatch[] => {
-  const { businessType, limit = 6, threshold = 0.34 } = options;
+  const { businessTypes, limit = 6, threshold = 0.34 } = options;
+  const trades = businessTypes ?? [];
 
   const queryNorm = normalise(query);
   // One letter matches most of the catalogue, which is not a suggestion.
@@ -215,8 +222,9 @@ export const matchCatalog = (
     if (best < threshold) continue;
 
     // A nudge, not an override: a strong match from another trade still beats a
-    // weak one from your own.
-    const ownTrade = businessType && entry.businessTypes.includes(businessType);
+    // weak one from your own. Doing two trades does not double the nudge --
+    // the entry either belongs to this shop's world or it does not.
+    const ownTrade = trades.some((trade) => entry.businessTypes.includes(trade));
     matches.push({ entry, score: ownTrade ? best + 0.12 : best });
   }
 

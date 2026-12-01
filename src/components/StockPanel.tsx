@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { StockTakeSummary } from '@/hooks/useStockTake';
 import { CatalogImportPanel } from '@/components/CatalogImportPanel';
 import { CatalogMatchPanel } from '@/components/CatalogMatchPanel';
+import { StarterCatalogue } from '@/components/StarterCatalogue';
 import { StockHistoryPanel } from '@/components/StockHistoryPanel';
 import { money } from '@/lib/money';
 
@@ -214,6 +215,22 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
     );
   }
 
+  /*
+   * Where the starter list goes depends on how much is already here.
+   *
+   * A shop with nothing in it has a summary full of zeroes and a list with
+   * nothing in it, so the one useful thing on the screen belongs at the top.
+   * A shop with four hundred products has already done this, and would not
+   * thank us for putting it above their figures every time they open Stock.
+   */
+  const starter = onImportProducts ? (
+    <StarterCatalogue
+      existingNames={products.map((product) => product.name)}
+      onImportProducts={onImportProducts}
+    />
+  ) : null;
+  const startingOut = stocked.length < 5;
+
   // ---------------------------------------------------------------- snapshot
   return (
     <div className="space-y-3">
@@ -235,6 +252,8 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
           <span className="text-xl amount text-success">{money(totals.atRetail - totals.atCost)}</span>
         </div>
       </div>
+
+      {startingOut && starter}
 
       <Button className="w-full" onClick={() => setMode('counting')} disabled={stocked.length === 0}>
         Count the Shelf
@@ -287,6 +306,15 @@ export function StockPanel({ products, sales, takes, onRecordCount, onImportProd
         * went: every item is in the list underneath, where it can be edited,
         * restocked or sold, and it already shows what each one cost.
         */}
+
+      {!startingOut && starter && (
+        <details className="sheet">
+          <summary className="sheet-heading cursor-pointer min-h-[32px] flex items-center">
+            Add From Your Trade&rsquo;s List
+          </summary>
+          <div className="pt-3">{starter}</div>
+        </details>
+      )}
 
       {onLinkToCatalog && <CatalogMatchPanel products={products} onLink={onLinkToCatalog} />}
 

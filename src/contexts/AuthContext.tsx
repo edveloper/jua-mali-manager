@@ -15,6 +15,8 @@ import { clearCacheFlags } from '@/lib/offlineState';
 export interface ShopProfileUpdate {
   name?: string;
   business_category?: string;
+  /** Every trade the shop does, main one first. */
+  business_categories?: string[];
   offering_mode?: string;
   single_offering?: boolean;
   currency?: string;
@@ -232,6 +234,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             id,
             name,
             business_category,
+            business_categories,
             offering_mode,
             single_offering,
             currency,

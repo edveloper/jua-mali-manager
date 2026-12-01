@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCanonicalProducts } from '@/hooks/useCanonicalProducts';
 import { CanonicalProduct, matchCatalog } from '@/lib/catalog';
-import { resolveBusinessType } from '@/lib/businessTypes';
+import { resolveBusinessTypes } from '@/lib/businessTypes';
 
 interface CatalogMatchPanelProps {
   products: Product[];
@@ -41,7 +41,7 @@ const WORTH_ASKING = 0.62;
 export function CatalogMatchPanel({ products, onLink }: CatalogMatchPanelProps) {
   const { shop, isOwner } = useAuth();
   const catalog = useCanonicalProducts();
-  const businessType = resolveBusinessType(shop?.business_category);
+  const businessTypes = resolveBusinessTypes(shop?.business_category, shop?.business_categories);
 
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [seeded, setSeeded] = useState(false);
@@ -54,14 +54,14 @@ export function CatalogMatchPanel({ products, onLink }: CatalogMatchPanelProps) 
     for (const product of products) {
       if (product.canonicalId) continue;
       const [best] = matchCatalog(product.name, catalog, {
-        businessType,
+        businessTypes,
         limit: 1,
         threshold: WORTH_ASKING,
       });
       if (best) rows.push({ product, entry: best.entry, score: best.score });
     }
     return rows.sort((a, b) => b.score - a.score);
-  }, [products, catalog, businessType]);
+  }, [products, catalog, businessTypes]);
 
   // Seeded once the catalogue has arrived, not on every render, so ticking and
   // unticking a row actually sticks.

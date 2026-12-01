@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { ImagePlus, Loader2, Trash2, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth, ShopProfileUpdate } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { COUNTIES } from '@/lib/counties';
-import { groupedBusinessTypes, resolveBusinessType } from '@/lib/businessTypes';
+import { groupedBusinessTypes, resolveBusinessType, resolveBusinessTypes, businessTypeLabel } from '@/lib/businessTypes';
 
 /** Two megabytes is generous for a shop mark and mean enough to catch a photo. */
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
@@ -35,6 +35,13 @@ export function BusinessDetailsPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState<ShopProfileUpdate>({});
+  /*
+   * The main trade is in business_categories too, so everything asking "does
+   * this shop do X" has one place to look. It is not offered as a removable
+   * chip, because removing it would contradict the field right above it.
+   */
+  const extraTrades = form.business_categories.filter((t) => t !== form.business_category);
+
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -43,6 +50,7 @@ export function BusinessDetailsPanel() {
     setForm({
       name: shop.name ?? '',
       business_category: resolveBusinessType(shop.business_category),
+      business_categories: resolveBusinessTypes(shop.business_category, shop.business_categories),
       address: shop.address ?? '',
       county: shop.county ?? '',
       ward: shop.ward ?? '',
@@ -188,6 +196,67 @@ export function BusinessDetailsPanel() {
           <p className="text-xs text-muted-foreground">
             Decides which items we suggest when you add stock, and the kinds of
             spending we offer.
+          </p>
+        </div>
+
+        {/*
+          * Almost nobody does one thing.
+          *
+          * The bar also does food, the chemist sells cosmetics, the salon
+          * sells the products it uses on you. One answer meant half of each of
+          * those shops was invisible when we suggested what to stock. The main
+          * trade above still leads -- it is what the expense list and the tax
+          * card read -- and this only widens what gets offered.
+          */}
+        <div className="space-y-1.5">
+          <Label htmlFor="biz-also">Do You Do Anything Else?</Label>
+
+          {extraTrades.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {extraTrades.map((trade) => (
+                <button
+                  key={trade}
+                  type="button"
+                  onClick={() => set({
+                    business_categories: form.business_categories.filter((t) => t !== trade),
+                  })}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1.5 text-xs font-medium active:bg-muted"
+                  aria-label={`Remove ${businessTypeLabel(trade)}`}
+                >
+                  {businessTypeLabel(trade)}
+                  <X className="h-3 w-3 text-muted-foreground" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          <select
+            id="biz-also"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            value=""
+            onChange={(e) => {
+              const picked = e.target.value;
+              if (!picked) return;
+              set({ business_categories: [...form.business_categories, picked] });
+            }}
+          >
+            <option value="">Add another trade&hellip;</option>
+            {groupedBusinessTypes().map((group) => {
+              const available = group.types.filter(
+                (type) => !form.business_categories.includes(type.value) && type.value !== 'other'
+              );
+              if (available.length === 0) return null;
+              return (
+                <optgroup key={group.group} label={group.group}>
+                  {available.map((type) => (
+                    <option key={type.value} value={type.value}>{type.label}</option>
+                  ))}
+                </optgroup>
+              );
+            })}
+          </select>
+          <p className="text-xs text-muted-foreground">
+            Only widens what we suggest. It never hides anything.
           </p>
         </div>
       </div>

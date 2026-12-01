@@ -4,7 +4,7 @@ import { Product } from '@/types/inventory';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCanonicalProducts } from '@/hooks/useCanonicalProducts';
 import { matchCatalog } from '@/lib/catalog';
-import { resolveBusinessType } from '@/lib/businessTypes';
+import { resolveBusinessTypes, leadsWithServices } from '@/lib/businessTypes';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -20,7 +20,7 @@ interface ProductFormProps {
 export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
   const { shop } = useAuth();
   const catalog = useCanonicalProducts();
-  const businessType = resolveBusinessType(shop?.business_category);
+  const businessTypes = resolveBusinessTypes(shop?.business_category, shop?.business_categories);
 
   /*
    * The catalogue entry this product is a copy of.
@@ -46,7 +46,15 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
     unitsPerPack: '',
     packLabel: '',
     barcode: '',
-    tracksStock: true,
+    /*
+     * A guess from the trade, not a rule.
+     *
+     * This was always true, so a kinyozi adding a haircut had to find the
+     * switch and turn it off before saving, every single time. The same barber
+     * also sells shaving cream, and nothing here stops him: the switch is
+     * right there, it just starts on the answer his trade gives more often.
+     */
+    tracksStock: !leadsWithServices(businessTypes),
   });
 
   useEffect(() => {
@@ -78,8 +86,8 @@ export function ProductForm({ product, onSave, onClose }: ProductFormProps) {
    */
   const suggestions = useMemo(() => {
     if (chosenName !== null && formData.name === chosenName) return [];
-    return matchCatalog(formData.name, catalog, { businessType });
-  }, [formData.name, catalog, businessType, chosenName]);
+    return matchCatalog(formData.name, catalog, { businessTypes });
+  }, [formData.name, catalog, businessTypes, chosenName]);
 
   // Blank means "no limit on this side", which is why these aren't parseFloat|0.
   const optionalNumber = (value: string) => {

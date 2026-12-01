@@ -105,3 +105,43 @@ export const groupedBusinessTypes = (): { group: string; types: BusinessType[] }
   }
   return groups;
 };
+
+/**
+ * Every trade a shop does, main one first, with the rubbish taken out.
+ *
+ * The main trade is always included even when the list in the database has not
+ * caught up, because a shop that calls itself a kinyozi and whose trade list
+ * somehow does not say so would silently get worse suggestions, and silently
+ * worse is the hardest kind of wrong to notice.
+ */
+export const resolveBusinessTypes = (
+  main?: string | null,
+  all?: string[] | null
+): string[] => {
+  const primary = resolveBusinessType(main);
+  const rest = (all ?? [])
+    .map((value) => resolveBusinessType(value))
+    .filter((value) => value !== primary && value !== 'other');
+
+  return [primary, ...Array.from(new Set(rest))];
+};
+
+/**
+ * Trades where the first thing somebody adds is a service, not stock.
+ *
+ * A kinyozi's list starts with a haircut, not with a bottle of anything. The
+ * form defaulted every new product to "yes, I count it", so every barber in
+ * the pilot had to find and change that switch before saving their first
+ * entry, every time. The default is a guess either way; this is the guess that
+ * is right more often for these trades.
+ *
+ * It stays a default and never a rule. The same barber sells shaving cream and
+ * sodas, and nothing here stops him adding them with stock counted as normal.
+ */
+const SERVICE_LED = new Set([
+  'salon', 'kinyozi', 'nail_shop',
+  'cyber', 'phone_repair', 'tailoring', 'laundry', 'car_wash', 'posho_mill',
+]);
+
+export const leadsWithServices = (trades: string[]): boolean =>
+  trades.length > 0 && SERVICE_LED.has(trades[0]);
